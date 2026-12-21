@@ -146,9 +146,7 @@ docker buildx bake --print
 docker buildx bake --print dev
 ```
 
-## 仓库镜像
+## Mirrors
 
-- https://git.jetsung.com/idev/predeldomain
-- https://framagit.org/idev/predeldomain
-- https://gitcode.com/idev/predeldomain
-- https://github.com/idevsig/predeldomain
+[MyCode](https://git.jetsung.com/jetsung/predeldomain) ● [AtomGit](https://atomgit.com/jetsung/predeldomain) ● [GitHub](https://github.com/jetsung/predeldomain)
+
