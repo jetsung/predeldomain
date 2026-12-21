@@ -14,7 +14,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Get version
         run: |
@@ -72,7 +72,7 @@ jobs:
           gh release edit ${{ env.RELEASE_VERSION }} --draft=false --prerelease=false --latest
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: artifact
           path: ./dist/*.*

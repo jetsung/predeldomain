@@ -1,4 +1,4 @@
-FROM python:3.13-alpine AS builder
+FROM python:3.15-alpine AS builder
 
 WORKDIR /build
 
@@ -8,7 +8,7 @@ RUN pip install --upgrade pip build
 
 RUN python -m build --wheel
 
-FROM python:3.13-alpine
+FROM python:3.15-alpine
 LABEL maintainer="Jetsung Chan<i@jetsung.com>"
 
 WORKDIR /app
