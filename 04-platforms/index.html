@@ -1,0 +1,1073 @@
+
+
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="预删除域名查询：获取 .cn &#x2f; .top 每日即将释放的域名，多平台并发确认是否可注册">
+      
+      
+      
+      
+      
+      
+        <link rel="prev" href="../03-configuration/">
+      
+      
+        <link rel="next" href="../05-cache/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>查询平台 - predeldomain</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        跳转至
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="./.." title="predeldomain" class="md-header__button md-logo" aria-label="predeldomain" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">导航栏</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            predeldomain
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              查询平台
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到跟随系统"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="切换到跟随系统" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">查找</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="查找">
+  <button type="button" class="md-search__button">
+    查找
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/jetsung/predeldomain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jetsung/predeldomain
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="predeldomain" class="md-nav__button md-logo" aria-label="predeldomain" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    predeldomain
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jetsung/predeldomain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    jetsung/predeldomain
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  首页
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  架构设计
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  快速开始
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  配置参考
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  查询平台
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  查询平台
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        平台总览
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        各平台说明
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        平台被跳过或停用时
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        组合建议
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        排查平台问题
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        新增平台
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  缓存池
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  本地开发
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        平台总览
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        各平台说明
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        平台被跳过或停用时
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        组合建议
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        排查平台问题
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        新增平台
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="_1">查询平台<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>predeldomain 内置 8 个查询平台，分三类：<strong>注册商 / 注册局网页接口</strong>（免密钥，
+零配置）、<strong>标准协议</strong>（WHOIS / RDAP）、<strong>云厂商官方 API</strong>（需密钥，最稳定）。
+用 <code>-w</code> 指定一个或多个，逗号分隔；每个平台独占一个线程，平台之间并发。</p>
+<h2 id="_2">平台总览<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>平台</th>
+<th>类型</th>
+<th>支持后缀</th>
+<th>凭据</th>
+<th>判定依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qcloud</code></td>
+<td>腾讯云网页接口</td>
+<td>仅 <code>.cn</code></td>
+<td>无</td>
+<td>响应中的 <code>code</code> 与提示文案</td>
+</tr>
+<tr>
+<td><code>westxyz</code></td>
+<td>西部数码网页接口</td>
+<td>不限</td>
+<td>无</td>
+<td>响应中的 <code>code</code> 与注册日期</td>
+</tr>
+<tr>
+<td><code>zzidc</code></td>
+<td>景安网络网页接口</td>
+<td>不限</td>
+<td>无</td>
+<td>响应中的 <code>val</code> 字段</td>
+</tr>
+<tr>
+<td><code>nic</code></td>
+<td>nic.top 注册局接口</td>
+<td>仅 <code>.top</code></td>
+<td>无</td>
+<td>响应文案</td>
+</tr>
+<tr>
+<td><code>whois</code></td>
+<td>WHOIS 标准协议</td>
+<td>不限</td>
+<td>无</td>
+<td>系统 <code>whois</code> 命令的输出</td>
+</tr>
+<tr>
+<td><code>rdap</code></td>
+<td>RDAP 标准协议</td>
+<td>有 RDAP 服务的后缀</td>
+<td>无</td>
+<td>HTTP 状态码</td>
+</tr>
+<tr>
+<td><code>tencent</code></td>
+<td>腾讯云官方 API <code>CheckDomain</code></td>
+<td>不限</td>
+<td><code>TENCENT_SECRET_ID</code> / <code>TENCENT_SECRET_KEY</code></td>
+<td>响应中的 <code>Available</code></td>
+</tr>
+<tr>
+<td><code>aliyun</code></td>
+<td>阿里云官方 API <code>CheckDomain</code></td>
+<td>不限</td>
+<td><code>ALIYUN_ACCESS_KEY_ID</code> / <code>ALIYUN_ACCESS_KEY_SECRET</code></td>
+<td>响应中的 <code>Avail</code></td>
+</tr>
+</tbody>
+</table>
+<p>所有平台请求都带超时（<code>--timeout</code>，默认 15 秒）。平台只给出<strong>确定的结论</strong>
+（可注册 / 不可注册）；没拿到注册状态就是「查询失败」，域名回池由其它平台
+接手，详见<a href="../01-architecture/">架构设计</a>。</p>
+<h2 id="_3">各平台说明<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:8"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><input id="__tabbed_1_7" name="__tabbed_1" type="radio" /><input id="__tabbed_1_8" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">qcloud</label><label for="__tabbed_1_2">westxyz</label><label for="__tabbed_1_3">zzidc</label><label for="__tabbed_1_4">nic</label><label for="__tabbed_1_5">whois</label><label for="__tabbed_1_6">rdap</label><label for="__tabbed_1_7">tencent</label><label for="__tabbed_1_8">aliyun</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>腾讯云 whois 页面背后的接口（<code>dnspod.cloud.tencent.com</code>），免密钥。</p>
+<ul>
+<li><strong>仅支持 <code>.cn</code></strong>：实测该接口对 <code>.top</code> 一律返回
+  <code>FailedOperation.GetWhoisInfoFailed</code>，对已注册域名也是如此，因此平台只
+  声明 <code>.cn</code>；查 <code>.top</code> 时自动跳过并提示。</li>
+<li>未注册时响应 <code>code</code> 为 <code>FailedOperation.DomainNotRegisterFailed</code> 且提示
+  「域名未注册」；已注册时 <code>code</code> 为 <code>0</code> 并附带 whois 信息。</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p>西部数码（<code>west.xyz</code>）的 whois 查询接口，免密钥。</p>
+<ul>
+<li>响应 <code>code</code> 为 <code>100</code> 且注册日期为空：可注册；<code>code</code> 为 <code>200</code> 且有注册
+  日期：不可注册。</li>
+<li>其它 <code>code</code>（如 <code>500</code>「请重试」）无法与真正的错误区分，归为查询失败。</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p>景安网络（<code>zzidc.com</code>）的域名查询接口，免密钥。</p>
+<ul>
+<li>响应中 <code>val</code> 为 <code>1</code>：可注册；<code>2</code>：不可注册；其它取值归为查询失败。</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p><code>.top</code> 注册局 nic.top 的查询接口，免密钥，<strong>仅支持 <code>.top</code></strong>。</p>
+<div class="admonition warning">
+<p class="admonition-title">每 IP 每小时 5 次</p>
+<p>该接口限制每个 IP 每小时最多查询 5 次，超出后返回「查询过于频繁」。
+平台为此声明了 <strong>12 分钟</strong>的最小请求间隔，被限流时会退避。这意味着
+只要用 <code>nic</code> 查 3 个以上域名，整次运行至少持续 12 分钟——<strong>不建议
+单独使用</strong>，批量查询请与 <code>rdap</code> 等平台组合，由它们承担主要查询量。</p>
+</div>
+<ul>
+<li>接口要求提交<strong>不带后缀的域名主体</strong>（查 <code>abc.top</code> 时提交 <code>abc</code>）。</li>
+<li>「查询过于频繁」归为被限流，而不是不可注册。</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p>标准 WHOIS 协议，依赖 Python 的 <code>whois</code> 库，而该库通过子进程调用
+<strong>系统 <code>whois</code> 命令</strong>。</p>
+<ul>
+<li>系统中没有该命令时归为配置错误并提示安装，不会把域名误判为不可注册。
+  官方镜像已内置；Debian / Ubuntu 用 <code>apt install whois</code>。</li>
+<li>注册局 whois 服务器普遍限制查询频率（如 CNNIC 返回
+  <code>Queried interval is too short</code>）。被限流时归为「被限流」并退避，同样
+  <strong>不会</strong>误判为可注册。批量查 <code>.cn</code> 时容易触发，建议与其它平台组合。</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p><a href="https://about.rdap.org/">RDAP</a> 标准协议，用 HTTP 状态码判定，无需密钥。</p>
+<ul>
+<li>注册局 RDAP 返回 <code>200</code>：不可注册；<code>404</code>：可注册；<code>429</code>：被限流；
+  其它状态归为瞬时错误。</li>
+<li><strong>只支持在 IANA 登记了 RDAP 服务的后缀</strong>。目前 <code>.top</code> 有
+  （<code>rdap.zdnsgtld.com</code>），<code>.cn</code> 没有，查 <code>.cn</code> 时自动跳过。</li>
+<li>后缀到 RDAP 服务的映射来自 IANA 引导文件，启动时按三级回退取得：
+  下载 <code>data.iana.org/rdap/dns.json</code> → 本地缓存
+  <code>~/.cache/predeldomain/rdap-dns.json</code> → 内置的最低限度映射（仅 <code>.top</code>）。
+  走到后两级时在标准错误告警。</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p>腾讯云官方 API <a href="https://cloud.tencent.com/document/product/242/38894"><code>CheckDomain</code></a>
+（TC3-HMAC-SHA256 签名，不依赖云厂商 SDK）。</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TENCENT_SECRET_ID</span><span class="o">=</span><span class="s2">"AKID..."</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TENCENT_SECRET_KEY</span><span class="o">=</span><span class="s2">"..."</span>
+</span></code></pre></div>
+<ul>
+<li>密钥在「访问管理 → API 密钥管理」创建；建议使用子账号并只授予域名
+  查询权限。</li>
+<li>响应 <code>Available</code> 为 <code>true</code>：可注册；<code>false</code>：不可注册。</li>
+<li>接口频率限制 10 次 / 秒，远高于 <code>--delay</code> 的默认间隔。</li>
+<li><strong>溢价词域名</strong>：程序未传 <code>Period</code> 参数，按官方文档此时无法查询溢价词
+  域名，会以业务错误回池，由其它平台接手。</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p>阿里云官方 API <a href="https://help.aliyun.com/zh/dws/developer-reference/api-domain-2018-01-29-checkdomain"><code>CheckDomain</code></a>
+（RPC 风格 HMAC-SHA1 签名，不依赖云厂商 SDK）。</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">ALIYUN_ACCESS_KEY_ID</span><span class="o">=</span><span class="s2">"LTAI..."</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">ALIYUN_ACCESS_KEY_SECRET</span><span class="o">=</span><span class="s2">"..."</span>
+</span></code></pre></div>
+<ul>
+<li>建议为 RAM 用户创建 AccessKey，并授予 <code>domain:QueryDomain</code> 权限。</li>
+<li>接口频率限制：同一账号 10 QPS。</li>
+<li><code>Avail</code> 字段有多个取值，程序按是否「能直接注册」归类：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th><code>Avail</code></th>
+<th>含义</th>
+<th>程序归类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>可注册</td>
+<td>可注册</td>
+</tr>
+<tr>
+<td><code>0</code></td>
+<td>不可注册</td>
+<td>不可注册</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>预登记</td>
+<td>不可注册</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>可删除预订</td>
+<td>不可注册</td>
+</tr>
+<tr>
+<td><code>-2</code></td>
+<td>暂停注册</td>
+<td>不可注册</td>
+</tr>
+<tr>
+<td><code>-3</code></td>
+<td>黑名单</td>
+<td>不可注册</td>
+</tr>
+<tr>
+<td><code>-1</code></td>
+<td>异常</td>
+<td>查询失败（回池）</td>
+</tr>
+</tbody>
+</table>
+<p>预登记与可删除预订的域名其实可以通过特定途径获得，但不是「直接注册」，
+  因此不出现在今日列表。</p>
+</div>
+</div>
+</div>
+<h2 id="_4">平台被跳过或停用时<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>以下情况平台不参与查询，并在标准错误给出提示；只要还有一个平台可用，运行
+继续；一个都不剩则报错退出（退出码 1）。</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平台名未登记</td>
+<td><code>-w isp</code></td>
+</tr>
+<tr>
+<td>不支持所查后缀</td>
+<td><code>-s cn -w nic</code>、<code>-s top -w qcloud</code></td>
+</tr>
+<tr>
+<td>缺少凭据</td>
+<td>设置了 <code>-w tencent</code> 但没有 <code>TENCENT_SECRET_ID</code></td>
+</tr>
+<tr>
+<td>运行中凭据被拒</td>
+<td>密钥失效：平台立即停用，其域名回池</td>
+</tr>
+<tr>
+<td>连续 5 次被限流</td>
+<td>平台停用，其域名回池</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_5">组合建议<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># .cn：四个免密钥平台，覆盖全部候选</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>cn<span class="w"> </span>-w<span class="w"> </span>qcloud,westxyz,zzidc,whois
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># .top：rdap 是注册局官方数据，配合网页接口兜底</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,westxyz,zzidc,whois
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># 有云厂商密钥时加上官方 API，稳定性最好</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>tencent,aliyun,rdap,whois
+</span></code></pre></div>
+<ul>
+<li><strong>至少给两个平台</strong>：单个平台一旦超时或限流，域名就会被判为查询失败而排除。</li>
+<li><strong>不要把 <code>nic</code> 当主力</strong>：每 IP 每小时 5 次的限制使它只能做补充。</li>
+<li><strong>批量查 <code>.cn</code> 时 <code>whois</code> 容易被 CNNIC 限流</strong>，有其它平台兜底时无妨。</li>
+</ul>
+<h2 id="_6">排查平台问题<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p><code>scripts/probe_platform.py</code> 对指定平台发起一次真实查询，打印结论或失败原因，
+用于接入新站点后的验证与平台失效时的排查：</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>scripts/probe_platform.py<span class="w"> </span>qcloud<span class="w"> </span>baiducn.cn
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># 结论: 不可注册</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># 平台: qcloud</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># 域名: baiducn.cn</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>python<span class="w"> </span>scripts/probe_platform.py<span class="w"> </span>nosuch<span class="w"> </span>x.cn<span class="w">      </span><span class="c1"># 未登记的名字：列出全部可用平台</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>python<span class="w"> </span>scripts/probe_platform.py<span class="w"> </span>tencent<span class="w"> </span>x.top<span class="w">    </span><span class="c1"># 缺少凭据：提示需要的环境变量</span>
+</span></code></pre></div>
+<h2 id="_7">新增平台<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>在 <code>platform/</code> 下新增一个模块并在登记表注册一行即可，调度器、缓存池与
+命令行都不需要改动，步骤见<a href="../06-development/">本地开发</a>的「新增查询平台」一节。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../03-configuration/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 配置参考">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                配置参考
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../05-cache/" class="md-footer__link md-footer__link--next" aria-label="下一页: 缓存池">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                缓存池
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy;  Jetsung Chan
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"已复制","clipboard.copy":"复制","clipboard.error":"Could not copy to clipboard","search.result.more.one":"在该页上还有 1 个符合条件的结果","search.result.more.other":"在该页上还有 # 个符合条件的结果","search.result.none":"没有找到符合条件的结果","search.result.one":"找到 1 个符合条件的结果","search.result.other":"# 个符合条件的结果","search.result.placeholder":"键入以开始搜索","search.result.term.missing":"缺少","select.version":"选择当前版本"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>
