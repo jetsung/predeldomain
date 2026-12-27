@@ -1,12 +1,21 @@
 import argparse
+import importlib.metadata
 import sys
 
 from predeldomain.app.entry import entry
+from predeldomain.platform.registry import list_platforms
 
-version = '0.2.1'
+PLATFORM_NAMES = ', '.join(list_platforms())
 
 
-def parse_arguments():
+def get_version() -> str:
+    try:
+        return importlib.metadata.version('predeldomain')
+    except importlib.metadata.PackageNotFoundError:
+        return 'unknown'
+
+
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description='The domain to be pre-deleted.')
 
     parser.add_argument(
@@ -16,7 +25,7 @@ def parse_arguments():
         default=3,
         metavar='[1-30]',
         choices=range(1, 30),
-        help='Delay: 1s to 30s',
+        help='Per-platform request interval in seconds: 1s to 30s',
     )
     parser.add_argument(
         '-l',
@@ -37,7 +46,7 @@ def parse_arguments():
     )
     parser.add_argument(
         '-o',
-        '--ouput',
+        '--output',
         action='store_true',
         help='Output: print data to stdout',
     )
@@ -60,20 +69,54 @@ def parse_arguments():
     parser.add_argument(
         '-w',
         '--whois',
+        '--platform',
+        dest='whois',
         type=str,
         default='',
-        help='Whois: whois, isp, nic, none',
+        help=f'Query platforms, comma-separated: {PLATFORM_NAMES}. Empty: no query',
+    )
+    parser.add_argument(
+        '-r',
+        '--redis',
+        type=str,
+        default='',
+        help='Redis/Valkey URL for the query pools (or env REDIS_URL)',
+    )
+    parser.add_argument(
+        '-c',
+        '--cache-ttl',
+        type=int,
+        default=3600,
+        metavar='SECONDS',
+        help='Result cache TTL in seconds (default 3600)',
+    )
+    parser.add_argument(
+        '-n',
+        '--no-cache',
+        action='store_true',
+        help='Disable result cache reuse',
+    )
+    parser.add_argument(
+        '-T',
+        '--timeout',
+        type=int,
+        default=15,
+        metavar='SECONDS',
+        help='Per-request timeout in seconds (default 15)',
     )
     parser.add_argument(
         '-v',
         '--version',
         action='version',
-        version='%(prog)s ' + version,
+        version='%(prog)s ' + get_version(),
         help='Print version',
     )
 
-    args = parser.parse_args()
-    return args
+    return parser
+
+
+def parse_arguments() -> argparse.Namespace:
+    return build_parser().parse_args()
 
 
 def main():
@@ -81,6 +124,9 @@ def main():
         args = parse_arguments()
         entry(args)
 
+    except KeyboardInterrupt:
+        print('已中断', file=sys.stderr)
+        sys.exit(130)
     except Exception as e:
         print(f'Error: {e}', file=sys.stderr)
         sys.exit(1)

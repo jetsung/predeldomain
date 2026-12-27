@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev*]
+  pull_request:
+
+jobs:
+  # lint 与 Python 版本无关，只跑一次；test 按 3.10–3.15 矩阵各自验证。
+  # 两个 job 相互独立、并行执行：格式问题不必等六个版本的测试装完依赖。
+  #
+  # 依赖由 uv 按 uv.lock 安装；检查与测试命令和 justfile 里的同名任务逐字一致。
+  # .python-version 固定写的是开发用的版本（3.15），矩阵里要用 setup-python 装的
+  # 那个，所以把它的路径导出为 UV_PYTHON。两点都必须遵守：
+  #   - 要用绝对路径：写成命令名 python 时，uv 仍会按 .python-version 选解释器；
+  #   - 要对后续每一步都生效（写入 GITHUB_ENV）：只给 uv sync 一条命令指定的话，
+  #     之后的 uv run 会按 .python-version 重建环境，矩阵就失效了。
+  lint:
+    name: 格式与静态检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # 固定到具体版本：astral-sh/setup-uv 从 v8 起不再提供 v8、v9、v10 这类主版本
+      # 标签，写成 @v10 会因标签不存在而失败。uv 本身也固定为生成 uv.lock 的版本，
+      # 否则新版 uv 的解析偏好一旦变化，--locked 会因锁文件需要更新而失败。
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.9"
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+
+      - name: Point uv at the interpreter from setup-python
+        run: echo "UV_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: uv sync --locked --all-extras
+
+      # pyproject.toml 配置了 [tool.ruff] fix = true，必须加 --no-fix：
+      # 否则 CI 会把问题就地修掉再返回 0，lint 永远通过。
+      - name: ruff check
+        run: uv run ruff check . --no-fix
+
+      - name: ruff format
+        run: uv run ruff format --check .
+
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
+    steps:
+      - uses: actions/checkout@v7
+
+      # 固定版本的原因见 lint job
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.9"
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # 导出 UV_PYTHON 的原因与两条注意见文件顶部的说明
+      - name: Point uv at the interpreter from setup-python
+        run: echo "UV_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: uv sync --locked --all-extras
+
+      # 冒烟测试顺带确认 uv 用的是矩阵指定的解释器，而不是 .python-version 里的版本
+      - name: Smoke test
+        run: |
+          uv run python -c "import sys, predeldomain; v = f'{sys.version_info.major}.{sys.version_info.minor}'; assert v == '${{ matrix.python-version }}', v; print('import OK on', sys.version.split()[0])"
+          uv run python -m predeldomain --help
+
+      # 单元测试不联网；真实接口的验证用 scripts/probe_platform.py 手动进行
+      - name: Run tests
+        run: uv run pytest -v

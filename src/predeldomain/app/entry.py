@@ -1,14 +1,29 @@
 import json
 import sys
+import threading
 from datetime import datetime
 from os import environ
 
 from ipush import Lark
 from ipush import PushDeer
 
+from predeldomain.platform.base import Verdict
+from predeldomain.platform.registry import get_platform
+from predeldomain.pool.memory import MemoryQueue
+from predeldomain.pool.memory import MemoryResultStore
+from predeldomain.pool.redis_pool import create_redis_client
+from predeldomain.pool.redis_pool import RedisQueue
+from predeldomain.pool.redis_pool import RedisResultStore
 from predeldomain.provider.provider import Provider
 from predeldomain.provider.provider_cn import CN
 from predeldomain.provider.provider_top import TOP
+from predeldomain.query.scheduler import run_query
+
+"""
+应用编排：筛选 → 入池 → 调度查询 → 回填 → 落盘与通知
+"""
+
+_print_lock = threading.Lock()
 
 
 def write_log(provider, suffix, type='text'):
@@ -108,6 +123,48 @@ def notify(provider, suffix):
             notify.send(content_next_text)
 
 
+def parse_platform_names(whois_value: str) -> list[str]:
+    """解析逗号分隔的平台名。"""
+    return [name.strip() for name in whois_value.split(',') if name.strip()]
+
+
+def resolve_platforms(names: list[str], sample_domain: str, timeout: float):
+    """构造平台实例并做可用性筛选；未登记的名字直接退出。"""
+    platforms = []
+    skipped = []
+    for name in names:
+        try:
+            platform = get_platform(name, timeout=timeout)
+        except ValueError as e:
+            print(f'错误: {e}', file=sys.stderr)
+            sys.exit(1)
+
+        if not platform.supports(sample_domain):
+            suffix = sample_domain.rsplit('.', 1)[-1]
+            skipped.append((name, f'不支持后缀 .{suffix}'))
+            continue
+        if not platform.is_configured():
+            envs = ', '.join(platform.required_env)
+            skipped.append((name, f'缺少凭据（需要环境变量 {envs}）'))
+            continue
+        platforms.append(platform)
+    return platforms, skipped
+
+
+def make_pools(args, suffix: str):
+    """按配置创建待查池与结果池；指定外部缓存时连接失败即退出。"""
+    url = args.redis or environ.get('REDIS_URL', '')
+    date = datetime.now().strftime('%Y-%m-%d')
+    if url:
+        client = create_redis_client(url)
+        queue = RedisQueue(client, f'{suffix}:{date}')
+        store = RedisResultStore(client, ttl=args.cache_ttl)
+    else:
+        queue = MemoryQueue()
+        store = MemoryResultStore(ttl=args.cache_ttl)
+    return queue, store
+
+
 def entry(args):
     """
     主函数
@@ -118,19 +175,68 @@ def entry(args):
     if args.suffix not in functions:
         raise Exception(f'Unsupported suffix: {args.suffix}')
 
-    if args.whois == 'nic':
-        if args.suffix != 'top':
-            print('nic.top only', file=sys.stderr)
-            sys.exit(1)
+    suffix = args.suffix
+    names = parse_platform_names(args.whois)
 
-    # print(
-    #     f'Domain Suffix: {args.suffix}, Length: {args.length}, Mode: {args.mode}, Whois: {args.whois}'
-    # )
-    provider = functions.get(args.suffix, Provider)(
-        args.length, args.mode, args.whois, args.delay, args.ouput
-    )
+    # 解析平台并做可用性筛选（在下载列表之前，配置错误尽早失败）
+    platforms = []
+    if names:
+        platforms, skipped = resolve_platforms(names, f'example.{suffix}', args.timeout)
+        for name, reason in skipped:
+            print(f'跳过平台 {name}: {reason}', file=sys.stderr)
+        if not platforms:
+            print('错误: 没有可用的查询平台', file=sys.stderr)
+            sys.exit(1)
+        queue, store = make_pools(args, suffix)
+
+    # 下载并筛选预删除域名列表
+    provider: Provider = functions.get(suffix)(args.length, args.mode, args.output)
     provider.entry()
 
-    write_log(provider, args.suffix, args.type)
+    if names:
+        candidates = provider.data_today()
+        domains = [f'{domain}.{suffix}' for domain in candidates]
 
-    notify(provider, args.suffix)
+        def on_result(domain, verdict, platform_name):
+            if not provider.output:
+                return
+            value = verdict is Verdict.AVAILABLE
+            with _print_lock:
+                print(f'{domain} is available: {value} (via {platform_name})')
+
+        outcome = run_query(
+            platforms,
+            domains,
+            queue,
+            store,
+            delay=args.delay,
+            on_result=on_result,
+            use_cache=not args.no_cache,
+        )
+
+        # 回填今日列表：只保留可注册的域名
+        available = {
+            domain
+            for domain, verdict in outcome.results.items()
+            if verdict is Verdict.AVAILABLE
+        }
+        provider.data[1] = sorted(
+            domain for domain in candidates if f'{domain}.{suffix}' in available
+        )
+
+        stats = outcome.stats
+        if stats.failed > 0:
+            print(
+                f'查询失败的域名（已排除）: {", ".join(outcome.failed)}',
+                file=sys.stderr,
+            )
+        print(
+            f'统计: 已查询 {stats.queried}，可注册 {stats.available}，'
+            f'不可注册 {stats.unavailable}，查询失败 {stats.failed}，'
+            f'缓存命中 {stats.cache_hits}',
+            file=sys.stderr,
+        )
+
+    write_log(provider, suffix, args.type)
+
+    notify(provider, suffix)

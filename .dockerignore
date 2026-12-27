@@ -1,0 +1,42 @@
+# 构建上下文只保留构建 wheel 所需的文件：pyproject.toml、src/、README.md、
+# LICENSE（hatchling 打包读取）。其余一律不进上下文。
+
+# 本地虚拟环境与构建产物（镜像内由 builder 阶段重新安装）
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+*.whl
+
+# 测试、脚本与开发工具配置
+tests/
+.ruff_cache/
+.pre-commit-config.yaml
+prek.toml
+
+# 运行时输出（含域名查询结果）
+*.log
+
+# 文档站点源与构建产物（镜像内不需要）
+docs/
+site/
+zensical.toml
+
+# Agent 与规划工件
+.atomcode/
+.openspec/
+openspec/
+.agents/
+.zcode/
+
+# Git 与编辑器/系统文件
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+
+# CI 与 Docker 构建文件自身
+.github/
+docker/

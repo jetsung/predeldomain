@@ -1,12 +1,13 @@
 [project]
 name = "predeldomain"
-version = "0.2.1"
+version = "0.3.0"
 description = "预删除域名查询"
 authors = [
     { name = "Jetsung Chan", email = "i@jetsung.com" }
 ]
 dependencies = [
     "ipush>=0.6.0",
+    "requests>=2.31.0",
     "whois>=1.20240129.2",
 ]
 readme = "README.md"
@@ -23,40 +24,38 @@ classifiers = [
     'Operating System :: OS Independent',
     'Programming Language :: Python',
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     'Programming Language :: Python :: Implementation :: CPython',
     'Topic :: Communications :: Email',
     'Topic :: Software Development :: Libraries',
 ]
 
 [project.urls]
-Homepage = "https://git.jetsung.com/idev/predeldomain"
-Documentation = "https://framagit.org/idev/predeldomain"
-Repository = "https://framagit.org/idev/predeldomain.git"
+Homepage = "https://git.jetsung.com/jetsung/predeldomain"
+Documentation = "https://github.com/jetsung/predeldomain"
+Repository = "https://github.com/jetsung/predeldomain.git"
 
 [project.scripts]
 predeldomain = "predeldomain:main"
+
+[project.optional-dependencies]
+redis = ["redis>=5.0"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[tool.rye]
-managed = true
-dev-dependencies = [
-    "ruff>=0.11.6",
-    "pre-commit>=4.2.0",
-    "pytest>=8.3.5",
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+    "pytest>=9.2.0",
+    "fakeredis>=2.0.0",
 ]
-
-[tool.rye.scripts]
-# tests = { cmd = "python -m pytest" }
-format = { cmd = "python -m ruff format ." }
-check = { cmd = "python -m ruff check . --fix" }
 
 [tool.hatch.metadata]
 allow-direct-references = true

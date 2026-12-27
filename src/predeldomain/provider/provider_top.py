@@ -66,12 +66,8 @@ class TOP(Provider):
                         given_time.time() > datetime.now().time()
                     ):  # 如果时间大于当前时间
                         continue
-                    if not self.is_domain_available(
-                        f'{domain}.top'
-                    ):  # 判断域名是否可用
-                        continue
 
-                    data_today.append(domain)  # 今天过期且可用
+                    data_today.append(domain)  # 今天过期
                 elif given_time.date() == tomorrow_date:  # 如果日期是明天
                     data_tomorrow.append(domain)  # 明天过期的数据
                 elif given_time.date() > tomorrow_date:  # 如果日期是未来

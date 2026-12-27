@@ -34,11 +34,7 @@ class CN(Provider):
             if not self.match_mode(domain):  # 检查域名匹配模式
                 continue
             if len(domain) <= self.length:
-                if is_today:
-                    if self.is_domain_available(f'{domain}.cn'):
-                        domain_list.append(domain)
-                else:
-                    domain_list.append(domain)
+                domain_list.append(domain)
         return domain_list
 
     def entry(self):
