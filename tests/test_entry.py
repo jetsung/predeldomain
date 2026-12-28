@@ -87,7 +87,7 @@ def cn_provider_mock(monkeypatch):
 def _args(**kwargs):
     import argparse
 
-    defaults = {'whois': '', 'suffix': 'cn', 'type': 'text'}
+    defaults = {'whois': '', 'suffix': 'cn', 'type': 'text', 'cdn': ''}
     defaults.update(kwargs)
     return argparse.Namespace(
         delay=0,
@@ -101,7 +101,57 @@ def _args(**kwargs):
         cache_ttl=defaults.get('cache_ttl', 3600),
         no_cache=defaults.get('no_cache', False),
         timeout=defaults.get('timeout', 15),
+        cdn=defaults['cdn'],
     )
+
+
+def test_entry_passes_timeout_to_list_download(cn_provider_mock, tmp_path, monkeypatch):
+    """--timeout 同时作用于列表下载。"""
+    monkeypatch.chdir(tmp_path)
+    seen = {}
+    real_init = entry_module.CN.__init__
+
+    def init(self, *args, **kwargs):
+        real_init(self, *args, **kwargs)
+        seen['timeout'] = self.timeout
+
+    monkeypatch.setattr(entry_module.CN, '__init__', init)
+    entry(_args(timeout=7))
+
+    assert seen['timeout'] == 7
+
+
+def test_cdn_argument_reaches_provider(cn_provider_mock, tmp_path, monkeypatch):
+    """--cdn 解析为前缀列表传给 Provider。"""
+    monkeypatch.chdir(tmp_path)
+    seen = {}
+    real_init = entry_module.CN.__init__
+
+    def init(self, *args, **kwargs):
+        real_init(self, *args, **kwargs)
+        seen['cdns'] = self.cdns
+
+    monkeypatch.setattr(entry_module.CN, '__init__', init)
+    entry(_args(cdn='https://a.example/, https://b.example/'))
+
+    assert seen['cdns'] == ['https://a.example/', 'https://b.example/']
+
+
+def test_cdn_falls_back_to_environment(cn_provider_mock, tmp_path, monkeypatch):
+    """未给 --cdn 时使用环境变量 CDN。"""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv('CDN', 'https://a.example/')
+    seen = {}
+    real_init = entry_module.CN.__init__
+
+    def init(self, *args, **kwargs):
+        real_init(self, *args, **kwargs)
+        seen['cdns'] = self.cdns
+
+    monkeypatch.setattr(entry_module.CN, '__init__', init)
+    entry(_args())
+
+    assert seen['cdns'] == ['https://a.example/']
 
 
 def test_no_platform_means_no_query(cn_provider_mock, tmp_path, monkeypatch):

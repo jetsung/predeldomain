@@ -105,6 +105,14 @@ def build_parser() -> argparse.ArgumentParser:
         help='Per-request timeout in seconds (default 15)',
     )
     parser.add_argument(
+        '-C',
+        '--cdn',
+        default='',
+        metavar='PREFIXES',
+        help='CDN prefixes for the list download, tried after the direct '
+        'download fails, comma-separated (or env CDN)',
+    )
+    parser.add_argument(
         '-v',
         '--version',
         action='version',

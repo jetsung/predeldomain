@@ -17,7 +17,8 @@ predeldomain 没有配置文件，全部通过**命令行参数**与**环境变�
 | `-r`, `--redis` | 空 | Redis / Valkey 连接地址；给出时优先于环境变量 `REDIS_URL` |
 | `-c`, `--cache-ttl` | `3600` | 结果池中结论的有效期（秒） |
 | `-n`, `--no-cache` | 关闭 | 关闭结果复用：既不读取也不写入结果池 |
-| `-T`, `--timeout` | `15` | 单次查询请求的超时（秒） |
+| `-T`, `--timeout` | `15` | 单次请求的超时（秒），下载预删除列表与平台查询共用 |
+| `-C`, `--cdn` | 空 | 列表下载的 CDN 前缀，逗号分隔；直连的尝试全部失败后依次尝试，也可用环境变量 `CDN` |
 | `-v`, `--version` | — | 打印版本号 |
 
 !!! note "--whois 是沿用的历史名称"
@@ -37,6 +38,7 @@ predeldomain 没有配置文件，全部通过**命令行参数**与**环境变�
 | 变量 | 用途 | 未设置时 |
 |---|---|---|
 | `PROXY` | 下载预删除列表时前置到地址前的代理前缀 | 直连 |
+| `CDN` | 列表下载的 CDN 前缀，逗号分隔，等价于 `--cdn` | 不使用 CDN |
 | `REDIS_URL` | 缓存池的 Redis / Valkey 连接地址 | 使用进程内存 |
 | `TENCENT_SECRET_ID` / `TENCENT_SECRET_KEY` | `tencent` 平台的 API 密钥 | `tencent` 不参与查询 |
 | `ALIYUN_ACCESS_KEY_ID` / `ALIYUN_ACCESS_KEY_SECRET` | `aliyun` 平台的 AccessKey | `aliyun` 不参与查询 |
@@ -47,6 +49,20 @@ predeldomain 没有配置文件，全部通过**命令行参数**与**环境变�
 `PROXY` 的值会直接拼在列表下载地址之前，例如
 `PROXY=https://example.com/` 时实际请求
 `https://example.com/https://www.cnnic.cn/...`。
+
+!!! note "列表下载失败时"
+
+    连接失败、超时、下到一半断开，或状态码不是 200，都会在间隔 10 秒后重试，
+    最多重试 5 次；每次重试换用来源站点域名解析到的下一个地址——某个节点
+    拒绝服务时，另一个节点往往仍然可用。每次失败都在标准错误提示进度；
+    全部失败则以退出码 1 结束。
+
+!!! note "--cdn 与 PROXY 的区别"
+
+    `--cdn`（或环境变量 `CDN`）不影响直连请求：直连的尝试全部失败后，才依次
+    改经各 CDN 前缀下载，例如 `--cdn https://filetas.asfd.cn/` 会请求
+    `https://filetas.asfd.cn/https://www.cnnic.cn/...`。`PROXY` 则是把前缀
+    拼在所有列表请求之前；设置了 `PROXY` 时 `--cdn` 不生效。
 
 ## 示例
 

@@ -50,7 +50,7 @@ pip install predeldomain-X.X.X-py3-none-any.whl
 » predeldomain --help
 usage: predeldomain [-h] [-d [1-30]] [-l [1-10]] [-m {1,2,3}] [-o]
                     [-s {cn,top}] [-t {text,json}] [-w WHOIS] [-r REDIS]
-                    [-c SECONDS] [-n] [-T SECONDS] [-v]
+                    [-c SECONDS] [-n] [-T SECONDS] [-C PREFIXES] [-v]
 
 The domain to be pre-deleted.
 
@@ -75,6 +75,8 @@ options:
   -n, --no-cache        Disable result cache reuse
   -T, --timeout SECONDS
                         Per-request timeout in seconds (default 15)
+  -C, --cdn PREFIXES    CDN prefixes for the list download, tried after the
+                        direct download fails, comma-separated (or env CDN)
   -v, --version         Print version
 ```
 1. length: 长度，不含后缀
@@ -89,10 +91,12 @@ options:
 7. delay: 每个平台线程自己的请求间隔，单位秒，默认为 3。
 8. output: 是否输出到控制台，默认为 `False`。
 9. redis / cache-ttl / no-cache / timeout: 缓存池配置，详见下文[缓存池](#5-缓存池)一节。
+10. cdn: 直连下载失败后依次尝试的 CDN 前缀，多个用逗号分隔，也可用环境变量 `CDN`；设置了 `PROXY` 时不生效。
 
 > 结果将会通过 PUSH 通知，和保存到本地文件。\
 > 数据拆分为 `早期`、`今日`、`明日`、`后期`。`PUSH` 通知只发送今日和明日的数据。`log` text 日志方式则拆成三个文件 *早期*(`_prev.log`)、*今日*、明日及后期(`_next.log`)。json 日志方式则保存为 `_json.log`，以数组形式组合再转为 `JSON` 日志。\
 > 可使用代理（解决 GitHub 获取域名列表缓慢的问题）。\
+> 列表下载失败时自动重试、换用来源站点的其它地址并依次尝试 `--cdn` 指定的 CDN，进度在标准错误输出。\
 > 查询结束后会在标准错误输出统计：已查询、可注册、不可注册、查询失败、缓存命中；查询失败的域名不会进入今日列表。
 
 ### 3. PUSH 通知

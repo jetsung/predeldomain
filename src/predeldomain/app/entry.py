@@ -128,6 +128,11 @@ def parse_platform_names(whois_value: str) -> list[str]:
     return [name.strip() for name in whois_value.split(',') if name.strip()]
 
 
+def parse_cdn_prefixes(cdn_value: str) -> list[str]:
+    """解析逗号分隔的 CDN 前缀。"""
+    return [prefix.strip() for prefix in cdn_value.split(',') if prefix.strip()]
+
+
 def resolve_platforms(names: list[str], sample_domain: str, timeout: float):
     """构造平台实例并做可用性筛选；未登记的名字直接退出。"""
     platforms = []
@@ -189,8 +194,15 @@ def entry(args):
             sys.exit(1)
         queue, store = make_pools(args, suffix)
 
-    # 下载并筛选预删除域名列表
-    provider: Provider = functions.get(suffix)(args.length, args.mode, args.output)
+    # 下载并筛选预删除域名列表（--timeout 作用于列表下载；直连失败后依次尝试 --cdn）
+    cdns = parse_cdn_prefixes(args.cdn or environ.get('CDN', ''))
+    provider: Provider = functions.get(suffix)(
+        length=args.length,
+        mode=args.mode,
+        output=args.output,
+        timeout=args.timeout,
+        cdns=cdns,
+    )
     provider.entry()
 
     if names:

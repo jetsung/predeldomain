@@ -1,5 +1,3 @@
-import requests
-
 from predeldomain.provider.provider import Provider
 
 
@@ -14,13 +12,7 @@ class CN(Provider):
         """
         下载 TXT 文件
         """
-        response = requests.get(self.proxy_url + url)
-        if response.status_code == 200:
-            return response.text
-        else:
-            raise Exception(
-                f'Failed to download TXT file from {url}, status code: {response.status_code}'
-            )
+        return self.download(url).text
 
     def _process_response(self, response, is_today=False):
         """

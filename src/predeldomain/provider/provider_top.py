@@ -3,8 +3,6 @@ from datetime import datetime
 from datetime import timedelta
 from io import StringIO
 
-import requests
-
 from predeldomain.provider.provider import Provider
 
 
@@ -16,13 +14,7 @@ class TOP(Provider):
         """
         定义下载 CSV 文件的函数
         """
-        response = requests.get(self.proxy_url + self.file_url)
-        if response.status_code == 200:
-            return response.content
-        else:
-            raise Exception(
-                f'Failed to download CSV file, status code: {response.status_code}'
-            )
+        return self.download(self.file_url).content
 
     def entry(self):
         """
