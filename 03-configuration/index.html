@@ -718,7 +718,12 @@
 <tr>
 <td><code>-T</code>, <code>--timeout</code></td>
 <td><code>15</code></td>
-<td>单次查询请求的超时（秒）</td>
+<td>单次请求的超时（秒），下载预删除列表与平台查询共用</td>
+</tr>
+<tr>
+<td><code>-C</code>, <code>--cdn</code></td>
+<td>空</td>
+<td>列表下载的 CDN 前缀，逗号分隔；直连的尝试全部失败后依次尝试，也可用环境变量 <code>CDN</code></td>
 </tr>
 <tr>
 <td><code>-v</code>, <code>--version</code></td>
@@ -752,6 +757,11 @@
 <td><code>PROXY</code></td>
 <td>下载预删除列表时前置到地址前的代理前缀</td>
 <td>直连</td>
+</tr>
+<tr>
+<td><code>CDN</code></td>
+<td>列表下载的 CDN 前缀，逗号分隔，等价于 <code>--cdn</code></td>
+<td>不使用 CDN</td>
 </tr>
 <tr>
 <td><code>REDIS_URL</code></td>
@@ -788,6 +798,20 @@
 <p><code>PROXY</code> 的值会直接拼在列表下载地址之前，例如
 <code>PROXY=https://example.com/</code> 时实际请求
 <code>https://example.com/https://www.cnnic.cn/...</code>。</p>
+<div class="admonition note">
+<p class="admonition-title">列表下载失败时</p>
+<p>连接失败、超时、下到一半断开，或状态码不是 200，都会在间隔 10 秒后重试，
+最多重试 5 次；每次重试换用来源站点域名解析到的下一个地址——某个节点
+拒绝服务时，另一个节点往往仍然可用。每次失败都在标准错误提示进度；
+全部失败则以退出码 1 结束。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">--cdn 与 PROXY 的区别</p>
+<p><code>--cdn</code>（或环境变量 <code>CDN</code>）不影响直连请求：直连的尝试全部失败后，才依次
+改经各 CDN 前缀下载，例如 <code>--cdn https://filetas.asfd.cn/</code> 会请求
+<code>https://filetas.asfd.cn/https://www.cnnic.cn/...</code>。<code>PROXY</code> 则是把前缀
+拼在所有列表请求之前；设置了 <code>PROXY</code> 时 <code>--cdn</code> 不生效。</p>
+</div>
 <h2 id="_4">示例<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:7"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><input id="__tabbed_1_7" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">查 .top，只用免密钥平台</label><label for="__tabbed_1_2">查 .cn</label><label for="__tabbed_1_3">批量查 4 位纯字母的 .cn</label><label for="__tabbed_1_4">不查询，只看来源列表</label><label for="__tabbed_1_5">使用 Redis 缓存池</label><label for="__tabbed_1_6">接入云厂商官方 API</label><label for="__tabbed_1_7">保存为 JSON</label></div>
 <div class="tabbed-content">
