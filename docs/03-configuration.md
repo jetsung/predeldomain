@@ -42,8 +42,6 @@ predeldomain 没有配置文件，全部通过**命令行参数**与**环境变�
 | `REDIS_URL` | 缓存池的 Redis / Valkey 连接地址 | 使用进程内存 |
 | `TENCENT_SECRET_ID` / `TENCENT_SECRET_KEY` | `tencent` 平台的 API 密钥 | `tencent` 不参与查询 |
 | `ALIYUN_ACCESS_KEY_ID` / `ALIYUN_ACCESS_KEY_SECRET` | `aliyun` 平台的 AccessKey | `aliyun` 不参与查询 |
-| `PUSHDEER_TOKEN` | PushDeer 推送 | 不推送 |
-| `LARK_TOKEN` / `LARK_SECRET` | Lark 推送，两者都要设置 | 不推送 |
 | `XDG_CACHE_HOME` | `rdap` 引导文件缓存所在目录的父目录 | `~/.cache` |
 
 `PROXY` 的值会直接拼在列表下载地址之前，例如

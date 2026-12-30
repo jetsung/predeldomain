@@ -48,7 +48,7 @@ flowchart LR
 | 模块 | 职责 |
 |---|---|
 | `__init__.py` | 入口：命令行参数定义、`main()`、异常到退出码的转换 |
-| `app/entry.py` | 编排；平台可用性筛选；结果文件写出；PushDeer / Lark 通知 |
+| `app/entry.py` | 编排；平台可用性筛选；日志与可注册结果文件写出 |
 | `provider/provider.py` | 列表来源基类：下载、字符模式筛选、四类归档接口 |
 | `provider/provider_cn.py` | `.cn`：CNNIC 三个 TXT 列表 |
 | `provider/provider_top.py` | `.top`：nic.top 释放列表（CSV，GBK 编码），按释放时间分类 |

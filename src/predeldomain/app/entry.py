@@ -4,9 +4,6 @@ import threading
 from datetime import datetime
 from os import environ
 
-from ipush import Lark
-from ipush import PushDeer
-
 from predeldomain.platform.base import Verdict
 from predeldomain.platform.registry import get_platform
 from predeldomain.pool.memory import MemoryQueue
@@ -20,7 +17,7 @@ from predeldomain.provider.provider_top import TOP
 from predeldomain.query.scheduler import run_query
 
 """
-应用编排：筛选 → 入池 → 调度查询 → 回填 → 落盘与通知
+应用编排：筛选 → 入池 → 调度查询 → 回填 → 落盘
 """
 
 _print_lock = threading.Lock()
@@ -71,56 +68,19 @@ def write_log(provider, suffix, type='text'):
             f.write(data_json)
 
 
-def notify(provider, suffix):
+def write_available_results(suffix: str, results: dict[str, Verdict]):
     """
-    发送通知
+    将可注册域名写入结果文件：每行一个完整域名，按字典序排序，供外部推送脚本读取
     """
-    if len(provider.data) < 2:
-        return
+    available = sorted(
+        domain for domain, verdict in results.items() if verdict is Verdict.AVAILABLE
+    )
 
-    data_today = provider.data_today()
-    data_tomorrow = provider.data_tomorrow()
-
-    content = ''
-    content_markdown = ''
-    content_text = ''
-    # 今天数据
-    if len(data_today) > 0:
-        content = '\n'.join(data_today)
-        content_markdown = f'**域名 `{suffix}` 今天过期:**\n```bash\n{content}\n```'
-        content_text = f'域名 {suffix} 今天过期:\n{content}\n'
-
-    # 明天数据
-    content_next = ''
-    content_next_markdown = ''
-    content_next_text = ''
-    if len(data_tomorrow) > 1:
-        content_next = '\n'.join(data_tomorrow)
-        content_next_markdown = (
-            f'**域名 `{suffix}` 明天过期:**\n```bash\n{content_next}\n```'
-        )
-        content_next_text = f'域名 {suffix} 明天过期:\n{content_next}\n'
-
-    # 发送通知 PushDeer
-    pushdeer_token = environ.get('PUSHDEER_TOKEN', '')
-    if pushdeer_token != '':
-        notify = PushDeer(pushdeer_token)
-        if content:
-            notify.settype('markdown').send(content_markdown)
-
-        if content_next:
-            notify.settype('markdown').send(content_next_markdown)
-
-    # 发送通知 Lark
-    lark_token = environ.get('LARK_TOKEN', '')
-    lark_secret = environ.get('LARK_SECRET', '')
-    if lark_token != '' and lark_secret != '':
-        notify = Lark(lark_token, lark_secret)
-        if content:
-            notify.send(content_text)
-
-        if content_next:
-            notify.send(content_next_text)
+    today = datetime.now().date()
+    file_results = f'{suffix}_{today}_available.log'
+    with open(file_results, 'w', encoding='utf-8') as f:
+        for domain in available:
+            f.write(f'{domain}\n')
 
 
 def parse_platform_names(whois_value: str) -> list[str]:
@@ -249,6 +209,7 @@ def entry(args):
             file=sys.stderr,
         )
 
-    write_log(provider, suffix, args.type)
+        # 导出可注册结果文件，供外部推送脚本读取
+        write_available_results(suffix, outcome.results)
 
-    notify(provider, suffix)
+    write_log(provider, suffix, args.type)

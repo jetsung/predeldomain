@@ -23,6 +23,9 @@ pip install predeldomain
 - 方式二：通过代码仓库
 ```bash
 pip install git+https://github.com/jetsung/predeldomain.git
+
+# 指定分支（如开发分支 dev）
+pip install git+https://github.com/jetsung/predeldomain.git@dev
 ```
 - 方式三：通过本地仓库
 ```bash
@@ -43,6 +46,40 @@ pip install predeldomain-X.X.X-py3-none-any.whl
 | [**GitHub Container Registry**](https://github.com/jetsung/predeldomain/pkgs/container/predeldomain)            | `ghcr.io/jetsung/predeldomain`
 | **Tencent Cloud Container Registry** | `ccr.ccs.tencentyun.com/jetsung/predeldomain`
 | **Aliyun Container Registry** | `registry.cn-guangzhou.aliyuncs.com/jetsung/predeldomain`
+
+- 方式六：通过 [**uv**](https://docs.astral.sh/uv/)
+
+```bash
+# 安装 uv（已安装可跳过）
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 作为全局命令行工具安装
+uv tool install predeldomain
+
+# 从 GitHub 源码安装（最新开发版）
+uv tool install git+https://github.com/jetsung/predeldomain.git
+
+# 指定分支（如开发分支 dev）
+uv tool install git+https://github.com/jetsung/predeldomain.git@dev
+
+# 需要 Redis / Valkey 缓存池时
+uv tool install "predeldomain[redis]"
+
+predeldomain --help
+```
+
+不想安装时，可用 `uvx` 临时运行：
+
+```bash
+uvx predeldomain -s cn -l 4 -m 3 -w qcloud
+```
+
+在已有项目中作为依赖管理时：
+
+```bash
+uv add predeldomain
+uv run predeldomain -s cn -l 4 -m 3
+```
 
 ### 2. 使用帮助
 
@@ -82,37 +119,24 @@ options:
 1. length: 长度，不含后缀
 2. mode: 模式， 1. 数字 + 字母, 2. 数字, 3. 字母
 3. suffix: 域名后缀， 'cn' 或者 'top'
-4. type: 保存类型， 'text' 或者 'json' （数据保存和发送通知的格式）
-5. whois: 查询平台，支持逗号分隔的多个平台（别名 `--platform`），详见下文[查询平台](#4-查询平台)一节。
+4. type: 保存类型， 'text' 或者 'json' （数据保存的格式）
+5. whois: 查询平台，支持逗号分隔的多个平台（别名 `--platform`），详见下文[查询平台](#3-查询平台)一节。
    > `留空`，则不查询，直接根据官网提供的数据判断；\
    > 每个平台使用独立的线程串行查询，同一域名同一时刻只由一个平台查询；\
    > 某平台查询失败的域名会由其它平台接手重试。
 6. version: 版本信息
 7. delay: 每个平台线程自己的请求间隔，单位秒，默认为 3。
 8. output: 是否输出到控制台，默认为 `False`。
-9. redis / cache-ttl / no-cache / timeout: 缓存池配置，详见下文[缓存池](#5-缓存池)一节。
+9. redis / cache-ttl / no-cache / timeout: 缓存池配置，详见下文[缓存池](#4-缓存池)一节。
 10. cdn: 直连下载失败后依次尝试的 CDN 前缀，多个用逗号分隔，也可用环境变量 `CDN`；设置了 `PROXY` 时不生效。
 
-> 结果将会通过 PUSH 通知，和保存到本地文件。\
-> 数据拆分为 `早期`、`今日`、`明日`、`后期`。`PUSH` 通知只发送今日和明日的数据。`log` text 日志方式则拆成三个文件 *早期*(`_prev.log`)、*今日*、明日及后期(`_next.log`)。json 日志方式则保存为 `_json.log`，以数组形式组合再转为 `JSON` 日志。\
+> 结果将保存到本地文件；可注册结果另存为独立的结果文件，供外部脚本读取后推送（见[结果文件与外部推送](#5-结果文件与外部推送)）。\
+> 数据拆分为 `早期`、`今日`、`明日`、`后期`。`log` text 日志方式则拆成三个文件 *早期*(`_prev.log`)、*今日*、明日及后期(`_next.log`)。json 日志方式则保存为 `_json.log`，以数组形式组合再转为 `JSON` 日志。\
 > 可使用代理（解决 GitHub 获取域名列表缓慢的问题）。\
 > 列表下载失败时自动重试、换用来源站点的其它地址并依次尝试 `--cdn` 指定的 CDN，进度在标准错误输出。\
 > 查询结束后会在标准错误输出统计：已查询、可注册、不可注册、查询失败、缓存命中；查询失败的域名不会进入今日列表。
 
-### 3. PUSH 通知
-当前仅支持 [**Lark**](https://www.larksuite.com/) 以及 [**PushDeer**](http://www.pushdeer.com/)。依赖 [**ipush 库**](https://pypi.org/project/ipush/)，其它渠道可自行添加。
-
-需要设置环境变量
-```bash
-# Lark
-export LARK_TOKEN=""
-export LARK_SECRET=""
-
-# PushDeer
-export PUSHDEER_TOKEN=""
-```
-
-### 4. 查询平台
+### 3. 查询平台
 
 `-w` / `--whois` 支持逗号分隔的多个平台（如 `-w qcloud,rdap`），每个平台使用独立线程串行查询；某平台查询失败的域名会由其它平台接手重试。
 
@@ -138,7 +162,7 @@ predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz,zzidc -d 1 -o
 >
 > 排查平台问题：`python scripts/probe_platform.py <平台名> <域名>`。
 
-### 5. 缓存池
+### 4. 缓存池
 
 查询使用两种池：**待查池**（尚未得出结论的域名）与**结果池**（已得出的结论）。未配置 Redis 时使用进程内存；配置后落到 Redis / Valkey，中断后再次运行时直接复用仍在有效期内的结果。
 
@@ -154,6 +178,62 @@ predeldomain -s cn -w qcloud --redis "redis://127.0.0.1:6379/0"
 > 结果有效期默认 3600 秒（`--cache-ttl` 可调，`--no-cache` 关闭复用）。\
 > 查询失败的结论不进入结果池，再次运行时会重新查询。\
 > 需要安装 Redis 客户端库：`pip install "predeldomain[redis]"`。
+
+### 5. 结果文件与外部推送
+
+查询结束后，可注册域名会写入当前目录的结果文件 `{suffix}_{日期}_available.log`（如 `cn_2026-12-30_available.log`）：每行一个完整域名，按字典序排序；无可注册域名时生成空文件。未启用查询平台（`-w` 留空）时不生成结果文件。
+
+本项目不再内置推送。需要推送时，安装 [**ipush**](https://pypi.org/project/ipush/) 库编写外部脚本，读取结果文件后发送：
+
+```bash
+pip install -U ipush
+```
+
+```python
+# push_available.py：读取结果文件，推送今日可注册域名
+import os
+import sys
+
+from ipush import PushDeer
+
+notify = PushDeer(token=os.environ['PUSHDEER_TOKEN'])
+
+with open(sys.argv[1], encoding='utf-8') as f:
+    domains = [line.strip() for line in f if line.strip()]
+
+if domains:
+    res = notify.send('今日可注册域名:\n' + '\n'.join(domains), title='预删除域名查询')
+    if not res.ok:
+        print(f'推送失败: {res.error}')
+```
+
+```bash
+export PUSHDEER_TOKEN=""
+predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz \
+  && python push_available.py "cn_$(date +%F)_available.log"
+```
+
+所有平台遵循同一套接口，换渠道只需替换 `notify` 的构造，`send()` 用法完全一致：
+
+```python
+from ipush import Lark      # Lark / 飞书群机器人
+notify = Lark(token='...', secret='...')
+
+from ipush import Dingtalk  # 钉钉群机器人
+notify = Dingtalk(token='...', secret='...')
+
+from ipush import Telegram  # Telegram Bot
+notify = Telegram(token='...', chat_id='...')
+
+from ipush import Bark      # Bark (iOS)
+notify = Bark(token='...')
+
+from ipush import Pusher, push  # 按名称创建 / 一次性发送
+notify = Pusher('pushdeer', token='...')
+push('bark', '今日可注册域名: ...', token='...')
+```
+
+内置 Telegram、钉钉、飞书 / Lark、企业微信、Bark、Chanify、PushDeer、PushPlus 等 22 个平台，各平台凭据与接入说明见 [ipush 文档](https://pypush.gcli.cn/)。
 
 ## 开发
 

@@ -354,3 +354,75 @@ def test_config_error_platform_disabled_but_run_continues(
     captured = capsys.readouterr()
     assert '已停用' in captured.err
     assert '可注册' in captured.err  # good 平台完成了查询
+
+
+def _available_results_path(tmp_path, suffix='cn'):
+    from datetime import date
+
+    return tmp_path / f'{suffix}_{date.today()}_available.log'
+
+
+def test_available_results_file_written(
+    cn_provider_mock, fake_registry, tmp_path, monkeypatch
+):
+    """查询完成后可注册域名写入 {suffix}_{date}_available.log：逐行、排序、不含不可注册。"""
+    monkeypatch.chdir(tmp_path)
+    fake_registry['p1'] = _domain_platform(
+        'p1',
+        {
+            'abc2.cn': Verdict.AVAILABLE,
+            'ab12.cn': Verdict.UNAVAILABLE,
+            'abc1.cn': Verdict.AVAILABLE,
+            'abc3.cn': Verdict.UNAVAILABLE,
+        },
+    )
+
+    entry(_args(whois='p1'))
+
+    results_file = _available_results_path(tmp_path)
+    assert results_file.exists()
+    lines = results_file.read_text(encoding='utf-8').splitlines()
+    assert lines == ['abc1.cn', 'abc2.cn']
+
+
+def test_available_results_file_empty_when_none_available(
+    cn_provider_mock, fake_registry, tmp_path, monkeypatch
+):
+    """没有可注册域名时结果文件存在且为空。"""
+    monkeypatch.chdir(tmp_path)
+    fake_registry['p1'] = _domain_platform('p1', {})
+
+    entry(_args(whois='p1'))
+
+    results_file = _available_results_path(tmp_path)
+    assert results_file.exists()
+    assert results_file.read_text(encoding='utf-8') == ''
+
+
+def test_no_platform_no_results_file(cn_provider_mock, tmp_path, monkeypatch):
+    """未启用查询平台时不生成结果文件。"""
+    monkeypatch.chdir(tmp_path)
+    entry(_args())
+
+    assert not _available_results_path(tmp_path).exists()
+
+
+def test_push_credentials_have_no_effect(
+    cn_provider_mock, fake_registry, tmp_path, monkeypatch
+):
+    """设置推送凭据不再产生任何推送行为，查询与结果文件导出不受影响。"""
+    import sys
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv('LARK_TOKEN', 'token')
+    monkeypatch.setenv('LARK_SECRET', 'secret')
+    monkeypatch.setenv('PUSHDEER_TOKEN', 'token')
+    fake_registry['p1'] = _domain_platform('p1', {'abc1.cn': Verdict.AVAILABLE})
+
+    entry(_args(whois='p1'))
+
+    # entry 模块不再引用任何推送客户端，ipush 也未被执行进程加载
+    assert not hasattr(entry_module, 'Lark')
+    assert not hasattr(entry_module, 'PushDeer')
+    assert 'ipush' not in sys.modules
+    assert _available_results_path(tmp_path).read_text(encoding='utf-8') == 'abc1.cn\n'

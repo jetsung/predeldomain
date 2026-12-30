@@ -9,14 +9,57 @@ predeldomain 是一次性运行的命令行工具：执行、查询、落盘、�
 - 使用 `whois` 查询平台时需要系统自带的 `whois` 命令（Debian / Ubuntu：
   `apt install whois`；Alpine：`apk add whois`；macOS 自带）。其它平台不需要。
 - 使用 Redis / Valkey 缓存池时安装带 Redis 客户端的版本：
-  `pip install "predeldomain[redis]"`
+  `pip install "predeldomain[redis]"`（uv：`uv tool install "predeldomain[redis]"`）
 
 ## 安装
+
+=== "uv"
+
+    [uv](https://docs.astral.sh/uv/) 是更快的 Python 包管理器，适合把
+    predeldomain 装成全局命令行工具：
+
+    ```bash
+    # 安装 uv（已安装可跳过）
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+
+    # 作为全局命令行工具安装
+    uv tool install predeldomain
+
+    # 从 GitHub 源码安装（最新开发版）
+    uv tool install git+https://github.com/jetsung/predeldomain.git
+
+    # 指定分支（如开发分支 dev）
+    uv tool install git+https://github.com/jetsung/predeldomain.git@dev
+
+    # 需要 Redis / Valkey 缓存池时
+    uv tool install "predeldomain[redis]"
+
+    predeldomain --help
+    ```
+
+    不想安装时，可用 `uvx` 临时运行：
+
+    ```bash
+    uvx predeldomain -s cn -l 4 -m 3 -w qcloud
+    ```
+
+    在已有项目中作为依赖管理时：
+
+    ```bash
+    uv add predeldomain
+    uv run predeldomain -s cn -l 4 -m 3
+    ```
 
 === "pip"
 
     ```bash
     pip install predeldomain
+
+    # 从 GitHub 源码安装（最新开发版）
+    pip install git+https://github.com/jetsung/predeldomain.git
+
+    # 指定分支（如开发分支 dev）
+    pip install git+https://github.com/jetsung/predeldomain.git@dev
 
     # 需要 Redis / Valkey 缓存池时
     pip install "predeldomain[redis]"
@@ -148,21 +191,82 @@ sed -n '2,/=====/p' top_2026-12-27_next.log   # 明日过期
     `--add-host=host.docker.internal:host-gateway`）。缓存池的行为见
     [缓存池](05-cache.md)。
 
-## 推送通知
+## 结果文件与外部推送
 
-结果可以推送到 [PushDeer](http://www.pushdeer.com/) 或
-[Lark](https://www.larksuite.com/)，只发今日和明日的数据。设置对应的环境
-变量即启用，不设置则跳过：
+查询结束后，可注册域名会写入当前目录的结果文件
+`{suffix}_{日期}_available.log`（如 `cn_2026-12-30_available.log`）：每行一个
+完整域名，按字典序排序；无可注册域名时生成空文件。未启用查询平台（`-w`
+留空）时不生成结果文件。
+
+本项目不再内置推送。需要推送时，安装 [ipush](https://pypi.org/project/ipush/)
+库编写外部脚本，读取结果文件后发送：
+
+```bash
+pip install -U ipush
+```
+
+```python
+# push_available.py：读取结果文件，推送今日可注册域名
+import os
+import sys
+
+from ipush import PushDeer
+
+notify = PushDeer(token=os.environ['PUSHDEER_TOKEN'])
+
+with open(sys.argv[1], encoding='utf-8') as f:
+    domains = [line.strip() for line in f if line.strip()]
+
+if domains:
+    res = notify.send('今日可注册域名:\n' + '\n'.join(domains), title='预删除域名查询')
+    if not res.ok:
+        print(f'推送失败: {res.error}')
+```
 
 ```bash
 export PUSHDEER_TOKEN=""
-
-export LARK_TOKEN=""
-export LARK_SECRET=""
+predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz \
+  && python push_available.py "cn_$(date +%F)_available.log"
 ```
 
-依赖 [ipush](https://pypi.org/project/ipush/) 库，其它渠道可自行扩展
-`app/entry.py` 的 `notify()`。
+### 更换推送渠道
+
+ipush 的所有平台遵循同一套接口：构造时传入平台凭据，`send(message)` 发送并
+返回统一的 `PushResult`（`res.ok` 判断成功、`res.error` 查看失败原因）。换
+渠道只需替换 `notify` 的构造，脚本其余部分不变：
+
+```python
+from ipush import Lark      # Lark / 飞书群机器人
+notify = Lark(token='...', secret='...')
+
+from ipush import Dingtalk  # 钉钉群机器人
+notify = Dingtalk(token='...', secret='...')
+
+from ipush import Telegram  # Telegram Bot
+notify = Telegram(token='...', chat_id='...')
+
+from ipush import Bark      # Bark (iOS)
+notify = Bark(token='...')
+
+from ipush import Pusher, push  # 按名称创建 / 一次性发送
+notify = Pusher('pushdeer', token='...')
+push('bark', '今日可注册域名: ...', token='...')
+```
+
+常用平台与所需凭据：
+
+| 渠道 | 构造 | 凭据 |
+| :--- | :--- | :--- |
+| PushDeer | `PushDeer(token=...)` | `PUSHDEER_TOKEN` |
+| Lark / 飞书群 | `Lark(token=..., secret=...)` | `LARK_TOKEN`、`LARK_SECRET`（secret 可选） |
+| 钉钉群 | `Dingtalk(token=..., secret=...)` | `DINGTALK_TOKEN`、`DINGTALK_SECRET`（secret 可选） |
+| Telegram | `Telegram(token=..., chat_id=...)` | Bot Token 与 `chat_id` |
+| Bark (iOS) | `Bark(token=...)` | Bark App 的推送 Key |
+| 企业微信群 | `WeCom(token=...)` | 群机器人 Webhook Key |
+
+内置 Telegram、钉钉、飞书 / Lark、企业微信、Bark、Chanify、PushDeer、
+PushPlus 等 22 个平台；各平台凭据获取方式、`markdown` / `html` 格式与自建
+服务地址见 [ipush 文档](https://pypush.gcli.cn/)。
 
 ## 下一步
 

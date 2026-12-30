@@ -6,7 +6,6 @@ authors = [
     { name = "Jetsung Chan", email = "i@jetsung.com" }
 ]
 dependencies = [
-    "ipush>=0.6.0",
     "requests>=2.31.0",
     "whois>=1.20240129.2",
 ]
