@@ -602,7 +602,7 @@
   停用该平台，其余平台照常工作。</li>
 <li><strong>缓存池</strong>：待查池与结果池。未配置时使用进程内存；配置 Redis / Valkey 后
   中断可续查，有效期内的结论直接复用。</li>
-<li><strong>结果输出</strong>：text / json 两种格式落盘；PushDeer、Lark 推送通知。</li>
+<li><strong>结果输出</strong>：text / json 两种格式落盘；可注册结果另存为独立结果文件，供外部脚本读取推送。</li>
 <li><strong>容器化</strong>：官方镜像内置系统 <code>whois</code> 命令与 Redis 客户端，多架构
   （amd64 / arm64），提供国内镜像源构建文件。</li>
 </ul>

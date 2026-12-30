@@ -421,15 +421,32 @@
   <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        推送通知
+        结果文件与外部推送
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="结果文件与外部推送">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        更换推送渠道
       </span>
     </span>
   </a>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         下一步
@@ -650,15 +667,32 @@
   <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        推送通知
+        结果文件与外部推送
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="结果文件与外部推送">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        更换推送渠道
       </span>
     </span>
   </a>
   
 </li>
+        
+      </ul>
+    </nav>
+  
+</li>
       
         <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         下一步
@@ -705,22 +739,56 @@
 <li>使用 <code>whois</code> 查询平台时需要系统自带的 <code>whois</code> 命令（Debian / Ubuntu：
   <code>apt install whois</code>；Alpine：<code>apk add whois</code>；macOS 自带）。其它平台不需要。</li>
 <li>使用 Redis / Valkey 缓存池时安装带 Redis 客户端的版本：
-  <code>pip install "predeldomain[redis]"</code></li>
+  <code>pip install "predeldomain[redis]"</code>（uv：<code>uv tool install "predeldomain[redis]"</code>）</li>
 </ul>
 <h2 id="_3">安装<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">pip</label><label for="__tabbed_1_2">从源码</label><label for="__tabbed_1_3">Docker</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">uv</label><label for="__tabbed_1_2">pip</label><label for="__tabbed_1_3">从源码</label><label for="__tabbed_1_4">Docker</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>predeldomain
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># 需要 Redis / Valkey 缓存池时</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"predeldomain[redis]"</span>
+<p><a href="https://docs.astral.sh/uv/">uv</a> 是更快的 Python 包管理器，适合把
+predeldomain 装成全局命令行工具：</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 安装 uv（已安装可跳过）</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-LsSf<span class="w"> </span>https://astral.sh/uv/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 作为全局命令行工具安装</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>predeldomain
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># 从 GitHub 源码安装（最新开发版）</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>git+https://github.com/jetsung/predeldomain.git
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="c1"># 指定分支（如开发分支 dev）</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>git+https://github.com/jetsung/predeldomain.git@dev
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># 需要 Redis / Valkey 缓存池时</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span><span class="s2">"predeldomain[redis]"</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>predeldomain<span class="w"> </span>--help
+</span></code></pre></div>
+<p>不想安装时，可用 <code>uvx</code> 临时运行：</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uvx<span class="w"> </span>predeldomain<span class="w"> </span>-s<span class="w"> </span>cn<span class="w"> </span>-l<span class="w"> </span><span class="m">4</span><span class="w"> </span>-m<span class="w"> </span><span class="m">3</span><span class="w"> </span>-w<span class="w"> </span>qcloud
+</span></code></pre></div>
+<p>在已有项目中作为依赖管理时：</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>add<span class="w"> </span>predeldomain
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>uv<span class="w"> </span>run<span class="w"> </span>predeldomain<span class="w"> </span>-s<span class="w"> </span>cn<span class="w"> </span>-l<span class="w"> </span><span class="m">4</span><span class="w"> </span>-m<span class="w"> </span><span class="m">3</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/jetsung/predeldomain.git
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>predeldomain
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>pip<span class="w"> </span>install<span class="w"> </span>.
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pip<span class="w"> </span>install<span class="w"> </span>predeldomain
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># 从 GitHub 源码安装（最新开发版）</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/jetsung/predeldomain.git
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># 指定分支（如开发分支 dev）</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/jetsung/predeldomain.git@dev
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># 需要 Redis / Valkey 缓存池时</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"predeldomain[redis]"</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/jetsung/predeldomain.git
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">cd</span><span class="w"> </span>predeldomain
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>pip<span class="w"> </span>install<span class="w"> </span>.
 </span></code></pre></div>
 <p>开发环境（可编辑安装，含测试依赖）见<a href="../06-development/">本地开发</a>。</p>
 </div>
@@ -758,16 +826,16 @@
 </div>
 </div>
 <h2 id="_4">首次运行<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># 默认：.cn，域名主体长度 ≤ 3，数字 + 字母；不查询可用性，直接输出今日列表</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>predeldomain
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># .top：用 rdap 与 whois 两个平台并发查询，并把每个域名的结论打印出来</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w"> </span>-o
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># 默认：.cn，域名主体长度 ≤ 3，数字 + 字母；不查询可用性，直接输出今日列表</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>predeldomain
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># .top：用 rdap 与 whois 两个平台并发查询，并把每个域名的结论打印出来</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w"> </span>-o
 </span></code></pre></div>
 <p>只关心可以立刻注册的域名时必须给 <code>-w</code>：留空表示不查询，今日列表就是来源
 列表里符合筛选条件的全部域名（其中绝大多数已被注册）。</p>
 <p>查询结束后标准错误会输出一行统计：</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>统计: 已查询 10，可注册 9，不可注册 1，查询失败 0，缓存命中 0
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>统计: 已查询 10，可注册 9，不可注册 1，查询失败 0，缓存命中 0
 </span></code></pre></div>
 <h2 id="_5">查看结果<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>结果文件写在<strong>运行时所在的目录</strong>，按后缀与日期命名：</p>
@@ -797,9 +865,9 @@
 </tr>
 </tbody>
 </table>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w">      </span><span class="c1"># 在当前目录生成 top_2026-12-27.log 等文件</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>cat<span class="w"> </span>top_2026-12-27.log<span class="w">                 </span><span class="c1"># 今日可注册</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'2,/=====/p'</span><span class="w"> </span>top_2026-12-27_next.log<span class="w">   </span><span class="c1"># 明日过期</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w">      </span><span class="c1"># 在当前目录生成 top_2026-12-27.log 等文件</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>cat<span class="w"> </span>top_2026-12-27.log<span class="w">                 </span><span class="c1"># 今日可注册</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'2,/=====/p'</span><span class="w"> </span>top_2026-12-27_next.log<span class="w">   </span><span class="c1"># 明日过期</span>
 </span></code></pre></div>
 <p>想换位置就先 <code>cd</code> 到目标目录再运行。</p>
 <div class="admonition warning">
@@ -813,12 +881,12 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">官方镜像</label><label for="__tabbed_2_2">源码构建</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>out
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">TZ</span><span class="o">=</span>Asia/Shanghai<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span><span class="s2">/out:/out"</span><span class="w"> </span>-w<span class="w"> </span>/out<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>jetsung/predeldomain:latest<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w"> </span>-o
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>out
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">TZ</span><span class="o">=</span>Asia/Shanghai<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span><span class="s2">/out:/out"</span><span class="w"> </span>-w<span class="w"> </span>/out<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>jetsung/predeldomain:latest<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w"> </span>-o
 </span></code></pre></div>
 <p>结果落在 <code>./out</code>。国内拉取 Docker Hub 慢时，把镜像名换成腾讯云或阿里云
 的地址。</p>
@@ -827,15 +895,15 @@
 <p>提供两份构建文件（除镜像源外完全一致）：<code>docker/Dockerfile</code>（官方源，
 供 CI / 上线）与 <code>docker/CN.Dockerfile</code>（国内镜像源：apk 走清华，pip 走
 阿里云）。构建上下文是仓库根目录。</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># 中国网络环境把 -f 换成 docker/CN.Dockerfile</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>docker/Dockerfile<span class="w"> </span>-t<span class="w"> </span>predeldomain:dev<span class="w"> </span>.
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>out
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">TZ</span><span class="o">=</span>Asia/Shanghai<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span><span class="s2">/out:/out"</span><span class="w"> </span>-w<span class="w"> </span>/out<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span>predeldomain:dev<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w"> </span>-o
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># 中国网络环境把 -f 换成 docker/CN.Dockerfile</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>docker/Dockerfile<span class="w"> </span>-t<span class="w"> </span>predeldomain:dev<span class="w"> </span>.
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>out
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">TZ</span><span class="o">=</span>Asia/Shanghai<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span><span class="s2">/out:/out"</span><span class="w"> </span>-w<span class="w"> </span>/out<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span>predeldomain:dev<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">  </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w"> </span>-o
 </span></code></pre></div>
 </div>
 </div>
@@ -850,11 +918,11 @@
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>镜像已带 Redis 客户端，把 Redis / Valkey 的地址传进去即可：</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">TZ</span><span class="o">=</span>Asia/Shanghai<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span><span class="s2">/out:/out"</span><span class="w"> </span>-w<span class="w"> </span>/out<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>jetsung/predeldomain:latest<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w"> </span>--redis<span class="w"> </span>redis://host.docker.internal:6379/0
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">TZ</span><span class="o">=</span>Asia/Shanghai<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="k">$(</span><span class="nb">pwd</span><span class="k">)</span><span class="s2">/out:/out"</span><span class="w"> </span>-w<span class="w"> </span>/out<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>jetsung/predeldomain:latest<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,whois<span class="w"> </span>--redis<span class="w"> </span>redis://host.docker.internal:6379/0
 </span></code></pre></div>
 <p>容器访问宿主机上的 Redis 用 <code>host.docker.internal</code>（Linux 需加
 <code>--add-host=host.docker.internal:host-gateway</code>）。缓存池的行为见
@@ -862,18 +930,101 @@
 </div>
 </div>
 </div>
-<h2 id="_6">推送通知<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
-<p>结果可以推送到 <a href="http://www.pushdeer.com/">PushDeer</a> 或
-<a href="https://www.larksuite.com/">Lark</a>，只发今日和明日的数据。设置对应的环境
-变量即启用，不设置则跳过：</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PUSHDEER_TOKEN</span><span class="o">=</span><span class="s2">""</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">LARK_TOKEN</span><span class="o">=</span><span class="s2">""</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">LARK_SECRET</span><span class="o">=</span><span class="s2">""</span>
+<h2 id="_6">结果文件与外部推送<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p>查询结束后，可注册域名会写入当前目录的结果文件
+<code>{suffix}_{日期}_available.log</code>（如 <code>cn_2026-12-30_available.log</code>）：每行一个
+完整域名，按字典序排序；无可注册域名时生成空文件。未启用查询平台（<code>-w</code>
+留空）时不生成结果文件。</p>
+<p>本项目不再内置推送。需要推送时，安装 <a href="https://pypi.org/project/ipush/">ipush</a>
+库编写外部脚本，读取结果文件后发送：</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>pip<span class="w"> </span>install<span class="w"> </span>-U<span class="w"> </span>ipush
 </span></code></pre></div>
-<p>依赖 <a href="https://pypi.org/project/ipush/">ipush</a> 库，其它渠道可自行扩展
-<code>app/entry.py</code> 的 <code>notify()</code>。</p>
-<h2 id="_7">下一步<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># push_available.py：读取结果文件，推送今日可注册域名</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ipush</span><span class="w"> </span><span class="kn">import</span> <span class="n">PushDeer</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">notify</span> <span class="o">=</span> <span class="n">PushDeer</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PUSHDEER_TOKEN'</span><span class="p">])</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>    <span class="n">domains</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>
+</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="k">if</span> <span class="n">domains</span><span class="p">:</span>
+</span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>    <span class="n">res</span> <span class="o">=</span> <span class="n">notify</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s1">'今日可注册域名:</span><span class="se">\n</span><span class="s1">'</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">domains</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s1">'预删除域名查询'</span><span class="p">)</span>
+</span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">res</span><span class="o">.</span><span class="n">ok</span><span class="p">:</span>
+</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'推送失败: </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">error</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PUSHDEER_TOKEN</span><span class="o">=</span><span class="s2">""</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>cn<span class="w"> </span>-l<span class="w"> </span><span class="m">4</span><span class="w"> </span>-m<span class="w"> </span><span class="m">3</span><span class="w"> </span>-w<span class="w"> </span>qcloud,westxyz<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>push_available.py<span class="w"> </span><span class="s2">"cn_</span><span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span><span class="s2">_available.log"</span>
+</span></code></pre></div>
+<h3 id="_7">更换推送渠道<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
+<p>ipush 的所有平台遵循同一套接口：构造时传入平台凭据，<code>send(message)</code> 发送并
+返回统一的 <code>PushResult</code>（<code>res.ok</code> 判断成功、<code>res.error</code> 查看失败原因）。换
+渠道只需替换 <code>notify</code> 的构造，脚本其余部分不变：</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ipush</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lark</span>      <span class="c1"># Lark / 飞书群机器人</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">notify</span> <span class="o">=</span> <span class="n">Lark</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="s1">'...'</span><span class="p">,</span> <span class="n">secret</span><span class="o">=</span><span class="s1">'...'</span><span class="p">)</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ipush</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dingtalk</span>  <span class="c1"># 钉钉群机器人</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="n">notify</span> <span class="o">=</span> <span class="n">Dingtalk</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="s1">'...'</span><span class="p">,</span> <span class="n">secret</span><span class="o">=</span><span class="s1">'...'</span><span class="p">)</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ipush</span><span class="w"> </span><span class="kn">import</span> <span class="n">Telegram</span>  <span class="c1"># Telegram Bot</span>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="n">notify</span> <span class="o">=</span> <span class="n">Telegram</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="s1">'...'</span><span class="p">,</span> <span class="n">chat_id</span><span class="o">=</span><span class="s1">'...'</span><span class="p">)</span>
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ipush</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bark</span>      <span class="c1"># Bark (iOS)</span>
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">notify</span> <span class="o">=</span> <span class="n">Bark</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="s1">'...'</span><span class="p">)</span>
+</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
+</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ipush</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pusher</span><span class="p">,</span> <span class="n">push</span>  <span class="c1"># 按名称创建 / 一次性发送</span>
+</span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="n">notify</span> <span class="o">=</span> <span class="n">Pusher</span><span class="p">(</span><span class="s1">'pushdeer'</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="s1">'...'</span><span class="p">)</span>
+</span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="n">push</span><span class="p">(</span><span class="s1">'bark'</span><span class="p">,</span> <span class="s1">'今日可注册域名: ...'</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="s1">'...'</span><span class="p">)</span>
+</span></code></pre></div>
+<p>常用平台与所需凭据：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">渠道</th>
+<th style="text-align: left;">构造</th>
+<th style="text-align: left;">凭据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">PushDeer</td>
+<td style="text-align: left;"><code>PushDeer(token=...)</code></td>
+<td style="text-align: left;"><code>PUSHDEER_TOKEN</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Lark / 飞书群</td>
+<td style="text-align: left;"><code>Lark(token=..., secret=...)</code></td>
+<td style="text-align: left;"><code>LARK_TOKEN</code>、<code>LARK_SECRET</code>（secret 可选）</td>
+</tr>
+<tr>
+<td style="text-align: left;">钉钉群</td>
+<td style="text-align: left;"><code>Dingtalk(token=..., secret=...)</code></td>
+<td style="text-align: left;"><code>DINGTALK_TOKEN</code>、<code>DINGTALK_SECRET</code>（secret 可选）</td>
+</tr>
+<tr>
+<td style="text-align: left;">Telegram</td>
+<td style="text-align: left;"><code>Telegram(token=..., chat_id=...)</code></td>
+<td style="text-align: left;">Bot Token 与 <code>chat_id</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Bark (iOS)</td>
+<td style="text-align: left;"><code>Bark(token=...)</code></td>
+<td style="text-align: left;">Bark App 的推送 Key</td>
+</tr>
+<tr>
+<td style="text-align: left;">企业微信群</td>
+<td style="text-align: left;"><code>WeCom(token=...)</code></td>
+<td style="text-align: left;">群机器人 Webhook Key</td>
+</tr>
+</tbody>
+</table>
+<p>内置 Telegram、钉钉、飞书 / Lark、企业微信、Bark、Chanify、PushDeer、
+PushPlus 等 22 个平台；各平台凭据获取方式、<code>markdown</code> / <code>html</code> 格式与自建
+服务地址见 <a href="https://pypush.gcli.cn/">ipush 文档</a>。</p>
+<h2 id="_8">下一步<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <ul>
 <li>全部参数与环境变量见<a href="../03-configuration/">配置参考</a></li>
 <li>各查询平台的能力、限制与组合建议见<a href="../04-platforms/">查询平台</a></li>
