@@ -242,7 +242,7 @@ src/predeldomain/
 ├── __init__.py          命令行参数、main()
 ├── app/entry.py         编排、结果文件、通知
 ├── provider/            预删除列表来源（.cn / .top）
-├── platform/            查询平台：base / http / registry + 8 个实现
+├── platform/            查询平台：base / http / registry + 10 个实现
 ├── pool/                缓存池：base / memory / redis_pool
 ├── query/               调度器：worker（一线程一平台）/ scheduler
 └── utils/enum.py        字符模式枚举

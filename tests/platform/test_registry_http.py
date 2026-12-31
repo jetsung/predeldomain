@@ -33,6 +33,8 @@ def test_list_platforms_contains_required_names():
         'rdap',
         'tencent',
         'aliyun',
+        'guokeyun',
+        'guokeyun_whois',
     ]
 
 

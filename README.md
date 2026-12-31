@@ -103,8 +103,8 @@ options:
                         Save type: 'text' or 'json'
   -w, --whois, --platform WHOIS
                         Query platforms, comma-separated: qcloud, westxyz,
-                        zzidc, nic, whois, rdap, tencent, aliyun. Empty: no
-                        query
+                        zzidc, nic, whois, rdap, tencent, aliyun,
+                        guokeyun, guokeyun_whois. Empty: no query
   -r, --redis REDIS     Redis/Valkey URL for the query pools (or env
                         REDIS_URL)
   -c, --cache-ttl SECONDS
@@ -142,7 +142,7 @@ options:
 
 ```bash
 # 查 4 位纯字母的 .cn 是否可注册，并逐个打印结论
-predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz,zzidc -d 1 -o
+predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz,zzidc,guokeyun -d 1 -o
 ```
 
 | 平台 | 说明 | 需要的环境变量 |
@@ -155,6 +155,8 @@ predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz,zzidc -d 1 -o
 | `rdap` | RDAP 标准协议（仅限 IANA 登记了 RDAP 服务的后缀，如 `.top`） | 无 |
 | `tencent` | 腾讯云官方 API `CheckDomain` | `TENCENT_SECRET_ID`、`TENCENT_SECRET_KEY` |
 | `aliyun` | 阿里云官方 API `CheckDomain` | `ALIYUN_ACCESS_KEY_ID`、`ALIYUN_ACCESS_KEY_SECRET` |
+| `guokeyun` | 国科云 `checkDomain` 接口，仅支持 `.cn` | 无 |
+| `guokeyun_whois` | 国科云 whois 接口（备用渠道），仅支持 `.cn` | 无 |
 
 > 未配置凭据的平台会自动跳过；不支持所查后缀的平台（如查 `.top` 时的 `qcloud`）也会被跳过并在标准错误提示。
 >

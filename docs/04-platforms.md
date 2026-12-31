@@ -1,6 +1,6 @@
 # 查询平台
 
-predeldomain 内置 8 个查询平台，分三类：**注册商 / 注册局网页接口**（免密钥，
+predeldomain 内置 10 个查询平台，分三类：**注册商 / 注册局网页接口**（免密钥，
 零配置）、**标准协议**（WHOIS / RDAP）、**云厂商官方 API**（需密钥，最稳定）。
 用 `-w` 指定一个或多个，逗号分隔；每个平台独占一个线程，平台之间并发。
 
@@ -16,6 +16,8 @@ predeldomain 内置 8 个查询平台，分三类：**注册商 / 注册局网�
 | `rdap` | RDAP 标准协议 | 有 RDAP 服务的后缀 | 无 | HTTP 状态码 |
 | `tencent` | 腾讯云官方 API `CheckDomain` | 不限 | `TENCENT_SECRET_ID` / `TENCENT_SECRET_KEY` | 响应中的 `Available` |
 | `aliyun` | 阿里云官方 API `CheckDomain` | 不限 | `ALIYUN_ACCESS_KEY_ID` / `ALIYUN_ACCESS_KEY_SECRET` | 响应中的 `Avail` |
+| `guokeyun` | 国科云 `checkDomain` 接口 | 仅 `.cn` | 无 | 响应中的 `data.result` 布尔值 |
+| `guokeyun_whois` | 国科云 whois 接口（备用渠道） | 仅 `.cn` | 无 | whois 信息是否为 `No matching record` |
 
 所有平台请求都带超时（`--timeout`，默认 15 秒）。平台只给出**确定的结论**
 （可注册 / 不可注册）；没拿到注册状态就是「查询失败」，域名回池由其它平台
@@ -102,6 +104,27 @@ predeldomain 内置 8 个查询平台，分三类：**注册商 / 注册局网�
     - **溢价词域名**：程序未传 `Period` 参数，按官方文档此时无法查询溢价词
       域名，会以业务错误回池，由其它平台接手。
 
+=== "guokeyun"
+
+    国科云（`www.guokeyun.com`）的域名查询接口，免密钥。
+
+    - **仅支持 `.cn`**：实测样本只有 `.cn`，其它后缀未验证，平台只声明 `.cn`；
+      查其它后缀时自动跳过并提示。
+    - 响应 `status` 为 `200` 且 `data.result` 为 `true`：可注册；`false`：
+      不可注册（`data.reason` 为「Domain Exist」等）。
+    - `status` 不为 `200` 归为瞬时错误回池；响应缺少已知标志归为解析失败。
+
+=== "guokeyun_whois"
+
+    国科云（`www.guokeyun.com`）的 whois 查询接口，免密钥，与 `guokeyun`
+    同站点，作为**备用渠道**保留。
+
+    - **仅支持 `.cn`**：实测样本只有 `.cn`，其它后缀未验证，平台只声明 `.cn`。
+    - whois 信息含 `No matching record`：可注册；含 `Domain Name:`：
+      不可注册。
+    - 日常查询用 `guokeyun`（`checkDomain`）即可；该接口在其被限流或改版时
+      登记启用，互为兜底。
+
 === "aliyun"
 
     阿里云官方 API [`CheckDomain`](https://help.aliyun.com/zh/dws/developer-reference/api-domain-2018-01-29-checkdomain)
@@ -145,8 +168,8 @@ predeldomain 内置 8 个查询平台，分三类：**注册商 / 注册局网�
 ## 组合建议
 
 ```bash
-# .cn：四个免密钥平台，覆盖全部候选
-predeldomain -s cn -w qcloud,westxyz,zzidc,whois
+# .cn：六个免密钥平台，覆盖全部候选
+predeldomain -s cn -w qcloud,westxyz,zzidc,guokeyun,guokeyun_whois,whois
 
 # .top：rdap 是注册局官方数据，配合网页接口兜底
 predeldomain -s top -w rdap,westxyz,zzidc,whois

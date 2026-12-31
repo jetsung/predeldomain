@@ -1,5 +1,7 @@
 from predeldomain.platform.aliyun import AliyunPlatform
 from predeldomain.platform.base import Platform
+from predeldomain.platform.guokeyun import GuokeyunPlatform
+from predeldomain.platform.guokeyun_whois import GuokeyunWhoisPlatform
 from predeldomain.platform.nic import NicTopPlatform
 from predeldomain.platform.qcloud import QCloudPlatform
 from predeldomain.platform.rdap import RdapPlatform
@@ -36,4 +38,6 @@ _REGISTRY: dict[str, type[Platform]] = {
     RdapPlatform.name: RdapPlatform,
     TencentCloudPlatform.name: TencentCloudPlatform,
     AliyunPlatform.name: AliyunPlatform,
+    GuokeyunPlatform.name: GuokeyunPlatform,
+    GuokeyunWhoisPlatform.name: GuokeyunWhoisPlatform,
 }
