@@ -216,19 +216,24 @@ predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz \
 所有平台遵循同一套接口，换渠道只需替换 `notify` 的构造，`send()` 用法完全一致：
 
 ```python
-from ipush import Lark      # Lark / 飞书群机器人
+from ipush import Lark  # Lark / 飞书群机器人
+
 notify = Lark(token='...', secret='...')
 
 from ipush import Dingtalk  # 钉钉群机器人
+
 notify = Dingtalk(token='...', secret='...')
 
 from ipush import Telegram  # Telegram Bot
+
 notify = Telegram(token='...', chat_id='...')
 
-from ipush import Bark      # Bark (iOS)
+from ipush import Bark  # Bark (iOS)
+
 notify = Bark(token='...')
 
 from ipush import Pusher, push  # 按名称创建 / 一次性发送
+
 notify = Pusher('pushdeer', token='...')
 push('bark', '今日可注册域名: ...', token='...')
 ```

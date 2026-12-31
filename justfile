@@ -4,6 +4,9 @@
 # 安装，也可单独安装。Python 版本见 .python-version，提交前钩子见 prek.toml。
 # Python 相关命令一律经 `uv run` 执行：总是使用项目的 .venv，锁文件更新后自动同步。
 # 本文件在 uv 0.13.9、just 1.59.0、prek 0.6.2 下验证。
+# 除 lock 与 lock-upgrade 外，所有 uv 命令都带 --frozen：只按现有 uv.lock 装环境，
+# 不检查也不改写锁文件。否则本机的索引配置（如 UV_DEFAULT_INDEX 指向镜像）会让
+# uv 把 uv.lock 里的源批量重写成镜像地址，产生与改动无关的大 diff。
 
 # 默认：列出全部任务
 default:
@@ -14,7 +17,7 @@ default:
 # 安装运行依赖、redis extra 与 dev 组（首次使用或 uv.lock 变更后）
 [group('依赖')]
 @sync:
-    uv sync --all-extras
+    uv sync --frozen --all-extras
 
 # 按 pyproject.toml 重新解析依赖并写入 uv.lock，已锁定的版本尽量保留
 [group('依赖')]
@@ -31,36 +34,36 @@ default:
 # 运行命令行，参数原样透传。例如：just run --help
 [group('运行')]
 @run *args:
-    uv run predeldomain {{ args }}
+    uv run --frozen predeldomain {{ args }}
 
 # 对某个查询平台做一次真实查询。例如：just probe rdap baidu.top
 [group('运行')]
 @probe *args:
-    uv run python scripts/probe_platform.py {{ args }}
+    uv run --frozen python scripts/probe_platform.py {{ args }}
 
-# ---- 检查（与 CI 参数逐字对齐；lint 与 check 只读，不改文件）----
+# ---- 检查（ruff 与 pytest 的参数与 CI 逐字对齐；lint 与 check 只读，不改文件）----
 
 # 静态检查，只报告不修改
 [group('检查')]
 @lint:
-    uv run ruff check . --no-fix
+    uv run --frozen ruff check . --no-fix
 
 # 格式化并自动修复可修复的问题（会修改文件）
 [group('检查')]
 @format:
-    uv run ruff format .
-    uv run ruff check . --fix
+    uv run --frozen ruff format .
+    uv run --frozen ruff check . --fix
 
 # 运行全部测试，参数原样透传。例如：just test tests/query -q
 [group('检查')]
 @test *args:
-    uv run pytest {{ args }}
+    uv run --frozen pytest {{ args }}
 
 # 提交前的全量检查：lint、格式校验、全部测试（都不修改文件）
 [group('检查')]
 @check: lint
-    uv run ruff format --check .
-    uv run pytest
+    uv run --frozen ruff format --check .
+    uv run --frozen pytest
 
 # ---- 构建 ----
 

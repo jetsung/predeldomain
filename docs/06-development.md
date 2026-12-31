@@ -20,7 +20,7 @@ cd predeldomain
 just sync
 ```
 
-`just sync` 即 `uv sync --all-extras`：按 `uv.lock` 一次装好运行依赖、`redis`
+`just sync` 即 `uv sync --frozen --all-extras`：按 `uv.lock` 一次装好运行依赖、`redis`
 extra 与 `dev` 组，并创建 `.venv`。解释器用 `.python-version` 指定的版本
 （3.15）；本机没有时 uv 会自行下载。
 
@@ -43,10 +43,13 @@ CI 用 `uv sync --locked` 安装：`uv.lock` 与 `pyproject.toml` 不一致时�
 
 常用任务都收在仓库根的 `justfile` 里，`just` 不带参数即列出全部任务。Python
 相关命令一律经 `uv run` 执行，总是使用项目的 `.venv`，所以不必先激活环境。
+除 `lock` 与 `lock-upgrade` 外，所有 uv 命令都带 `--frozen`：只按现有 `uv.lock`
+装环境，不检查也不改写锁文件——否则本机索引配置（如 `UV_DEFAULT_INDEX` 指向
+镜像）会让 uv 把锁文件里的源地址批量重写成镜像地址，产生无关 diff。
 
 | 分组 | 任务 | 说明 |
 |---|---|---|
-| 依赖 | `just sync` | 安装依赖，等同 `uv sync --all-extras` |
+| 依赖 | `just sync` | 安装依赖，等同 `uv sync --frozen --all-extras` |
 | 依赖 | `just lock` | 重新解析依赖并写入 `uv.lock`，已锁定的版本尽量保留 |
 | 依赖 | `just lock-upgrade` | 同上，但把全部依赖升级到约束允许的最新版本 |
 | 运行 | `just run <参数>` | 运行命令行，参数原样透传，如 `just run -s top -w rdap -o` |
@@ -66,18 +69,20 @@ CI 用 `uv sync --locked` 安装：`uv.lock` 与 `pyproject.toml` 不一致时�
 
 !!! note "检查与修复是两回事"
 
-    `lint` 和 `check` 只读不写，与 CI 执行的命令逐字相同；`format` 负责修改
-    文件。改动之后先 `just format`，再 `just check`。
+    `lint` 和 `check` 只读不写；`format` 负责修改文件。改动之后先 `just format`，
+    再 `just check`。
 
 ### 与 CI 的对应
 
-`.github/workflows/ci.yml` 不调用 `just`，而是直接写命令，并与上表逐字一致：
+`.github/workflows/ci.yml` 不调用 `just`，而是直接写命令。ruff 与 pytest 的参数
+与上表逐字一致，唯一区别是 justfile 一侧给 `uv run` 加了 `--frozen`（防止本机
+索引配置改写 `uv.lock`，原因见上），CI 一侧则用 `uv sync --locked` 装依赖：
 
 | justfile | ci.yml |
 |---|---|
-| `uv run ruff check . --no-fix` | 同左 |
-| `uv run ruff format --check .` | 同左 |
-| `uv run pytest` | `uv run pytest -v`（只多了 `-v`） |
+| `uv run --frozen ruff check . --no-fix` | `uv run ruff check . --no-fix` |
+| `uv run --frozen ruff format --check .` | `uv run ruff format --check .` |
+| `uv run --frozen pytest` | `uv run pytest -v`（只多了 `-v`） |
 
 改其中一边时另一边要跟着改。
 
