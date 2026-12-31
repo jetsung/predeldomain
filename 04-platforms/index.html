@@ -675,7 +675,7 @@
 
 
 <h1 id="_1">查询平台<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>predeldomain 内置 8 个查询平台，分三类：<strong>注册商 / 注册局网页接口</strong>（免密钥，
+<p>predeldomain 内置 10 个查询平台，分三类：<strong>注册商 / 注册局网页接口</strong>（免密钥，
 零配置）、<strong>标准协议</strong>（WHOIS / RDAP）、<strong>云厂商官方 API</strong>（需密钥，最稳定）。
 用 <code>-w</code> 指定一个或多个，逗号分隔；每个平台独占一个线程，平台之间并发。</p>
 <h2 id="_2">平台总览<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
@@ -746,13 +746,27 @@
 <td><code>ALIYUN_ACCESS_KEY_ID</code> / <code>ALIYUN_ACCESS_KEY_SECRET</code></td>
 <td>响应中的 <code>Avail</code></td>
 </tr>
+<tr>
+<td><code>guokeyun</code></td>
+<td>国科云 <code>checkDomain</code> 接口</td>
+<td>仅 <code>.cn</code></td>
+<td>无</td>
+<td>响应中的 <code>data.result</code> 布尔值</td>
+</tr>
+<tr>
+<td><code>guokeyun_whois</code></td>
+<td>国科云 whois 接口（备用渠道）</td>
+<td>仅 <code>.cn</code></td>
+<td>无</td>
+<td>whois 信息是否为 <code>No matching record</code></td>
+</tr>
 </tbody>
 </table>
 <p>所有平台请求都带超时（<code>--timeout</code>，默认 15 秒）。平台只给出<strong>确定的结论</strong>
 （可注册 / 不可注册）；没拿到注册状态就是「查询失败」，域名回池由其它平台
 接手，详见<a href="../01-architecture/">架构设计</a>。</p>
 <h2 id="_3">各平台说明<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:8"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><input id="__tabbed_1_7" name="__tabbed_1" type="radio" /><input id="__tabbed_1_8" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">qcloud</label><label for="__tabbed_1_2">westxyz</label><label for="__tabbed_1_3">zzidc</label><label for="__tabbed_1_4">nic</label><label for="__tabbed_1_5">whois</label><label for="__tabbed_1_6">rdap</label><label for="__tabbed_1_7">tencent</label><label for="__tabbed_1_8">aliyun</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:10"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><input id="__tabbed_1_7" name="__tabbed_1" type="radio" /><input id="__tabbed_1_8" name="__tabbed_1" type="radio" /><input id="__tabbed_1_9" name="__tabbed_1" type="radio" /><input id="__tabbed_1_10" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">qcloud</label><label for="__tabbed_1_2">westxyz</label><label for="__tabbed_1_3">zzidc</label><label for="__tabbed_1_4">nic</label><label for="__tabbed_1_5">whois</label><label for="__tabbed_1_6">rdap</label><label for="__tabbed_1_7">tencent</label><label for="__tabbed_1_8">guokeyun</label><label for="__tabbed_1_9">guokeyun_whois</label><label for="__tabbed_1_10">aliyun</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>腾讯云 whois 页面背后的接口（<code>dnspod.cloud.tencent.com</code>），免密钥。</p>
@@ -829,6 +843,27 @@
 <li>接口频率限制 10 次 / 秒，远高于 <code>--delay</code> 的默认间隔。</li>
 <li><strong>溢价词域名</strong>：程序未传 <code>Period</code> 参数，按官方文档此时无法查询溢价词
   域名，会以业务错误回池，由其它平台接手。</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p>国科云（<code>www.guokeyun.com</code>）的域名查询接口，免密钥。</p>
+<ul>
+<li><strong>仅支持 <code>.cn</code></strong>：实测样本只有 <code>.cn</code>，其它后缀未验证，平台只声明 <code>.cn</code>；
+  查其它后缀时自动跳过并提示。</li>
+<li>响应 <code>status</code> 为 <code>200</code> 且 <code>data.result</code> 为 <code>true</code>：可注册；<code>false</code>：
+  不可注册（<code>data.reason</code> 为「Domain Exist」等）。</li>
+<li><code>status</code> 不为 <code>200</code> 归为瞬时错误回池；响应缺少已知标志归为解析失败。</li>
+</ul>
+</div>
+<div class="tabbed-block">
+<p>国科云（<code>www.guokeyun.com</code>）的 whois 查询接口，免密钥，与 <code>guokeyun</code>
+同站点，作为<strong>备用渠道</strong>保留。</p>
+<ul>
+<li><strong>仅支持 <code>.cn</code></strong>：实测样本只有 <code>.cn</code>，其它后缀未验证，平台只声明 <code>.cn</code>。</li>
+<li>whois 信息含 <code>No matching record</code>：可注册；含 <code>Domain Name:</code>：
+  不可注册。</li>
+<li>日常查询用 <code>guokeyun</code>（<code>checkDomain</code>）即可；该接口在其被限流或改版时
+  登记启用，互为兜底。</li>
 </ul>
 </div>
 <div class="tabbed-block">
@@ -927,8 +962,8 @@
 </tbody>
 </table>
 <h2 id="_5">组合建议<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># .cn：四个免密钥平台，覆盖全部候选</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>cn<span class="w"> </span>-w<span class="w"> </span>qcloud,westxyz,zzidc,whois
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># .cn：六个免密钥平台，覆盖全部候选</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>cn<span class="w"> </span>-w<span class="w"> </span>qcloud,westxyz,zzidc,guokeyun,guokeyun_whois,whois
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># .top：rdap 是注册局官方数据，配合网页接口兜底</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,westxyz,zzidc,whois
