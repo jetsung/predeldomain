@@ -903,7 +903,7 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>predeldomain
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>just<span class="w"> </span>sync
 </span></code></pre></div>
-<p><code>just sync</code> 即 <code>uv sync --all-extras</code>：按 <code>uv.lock</code> 一次装好运行依赖、<code>redis</code>
+<p><code>just sync</code> 即 <code>uv sync --frozen --all-extras</code>：按 <code>uv.lock</code> 一次装好运行依赖、<code>redis</code>
 extra 与 <code>dev</code> 组，并创建 <code>.venv</code>。解释器用 <code>.python-version</code> 指定的版本
 （3.15）；本机没有时 uv 会自行下载。</p>
 <p>依赖声明在 <code>pyproject.toml</code>：运行依赖在 <code>[project] dependencies</code>，Redis 客户端
@@ -918,7 +918,10 @@ fakeredis）。</p>
 失败，所以改了依赖不要忘记 <code>just lock</code>。</p>
 <h2 id="justfile">justfile<a class="headerlink" href="#justfile" title="Permanent link">&para;</a></h2>
 <p>常用任务都收在仓库根的 <code>justfile</code> 里，<code>just</code> 不带参数即列出全部任务。Python
-相关命令一律经 <code>uv run</code> 执行，总是使用项目的 <code>.venv</code>，所以不必先激活环境。</p>
+相关命令一律经 <code>uv run</code> 执行，总是使用项目的 <code>.venv</code>，所以不必先激活环境。
+除 <code>lock</code> 与 <code>lock-upgrade</code> 外，所有 uv 命令都带 <code>--frozen</code>：只按现有 <code>uv.lock</code>
+装环境，不检查也不改写锁文件——否则本机索引配置（如 <code>UV_DEFAULT_INDEX</code> 指向
+镜像）会让 uv 把锁文件里的源地址批量重写成镜像地址，产生无关 diff。</p>
 <table>
 <thead>
 <tr>
@@ -931,7 +934,7 @@ fakeredis）。</p>
 <tr>
 <td>依赖</td>
 <td><code>just sync</code></td>
-<td>安装依赖，等同 <code>uv sync --all-extras</code></td>
+<td>安装依赖，等同 <code>uv sync --frozen --all-extras</code></td>
 </tr>
 <tr>
 <td>依赖</td>
@@ -1004,11 +1007,13 @@ fakeredis）。</p>
 在任务名后面。不带任务名时执行的是配方 <code>default</code>，它只用来列出任务。</p>
 <div class="admonition note">
 <p class="admonition-title">检查与修复是两回事</p>
-<p><code>lint</code> 和 <code>check</code> 只读不写，与 CI 执行的命令逐字相同；<code>format</code> 负责修改
-文件。改动之后先 <code>just format</code>，再 <code>just check</code>。</p>
+<p><code>lint</code> 和 <code>check</code> 只读不写；<code>format</code> 负责修改文件。改动之后先 <code>just format</code>，
+再 <code>just check</code>。</p>
 </div>
 <h3 id="ci">与 CI 的对应<a class="headerlink" href="#ci" title="Permanent link">&para;</a></h3>
-<p><code>.github/workflows/ci.yml</code> 不调用 <code>just</code>，而是直接写命令，并与上表逐字一致：</p>
+<p><code>.github/workflows/ci.yml</code> 不调用 <code>just</code>，而是直接写命令。ruff 与 pytest 的参数
+与上表逐字一致，唯一区别是 justfile 一侧给 <code>uv run</code> 加了 <code>--frozen</code>（防止本机
+索引配置改写 <code>uv.lock</code>，原因见上），CI 一侧则用 <code>uv sync --locked</code> 装依赖：</p>
 <table>
 <thead>
 <tr>
@@ -1018,15 +1023,15 @@ fakeredis）。</p>
 </thead>
 <tbody>
 <tr>
+<td><code>uv run --frozen ruff check . --no-fix</code></td>
 <td><code>uv run ruff check . --no-fix</code></td>
-<td>同左</td>
 </tr>
 <tr>
+<td><code>uv run --frozen ruff format --check .</code></td>
 <td><code>uv run ruff format --check .</code></td>
-<td>同左</td>
 </tr>
 <tr>
-<td><code>uv run pytest</code></td>
+<td><code>uv run --frozen pytest</code></td>
 <td><code>uv run pytest -v</code>（只多了 <code>-v</code>）</td>
 </tr>
 </tbody>
