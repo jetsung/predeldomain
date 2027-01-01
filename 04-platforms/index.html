@@ -12,7 +12,14 @@
       
       
       
+        <link rel="canonical" href="https://predeldomain.gcli.cn/04-platforms/">
       
+      
+      
+        <link rel="describedby" href="../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
       
       
         <link rel="prev" href="../03-configuration/">
@@ -675,7 +682,7 @@
 
 
 <h1 id="_1">查询平台<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>predeldomain 内置 10 个查询平台，分三类：<strong>注册商 / 注册局网页接口</strong>（免密钥，
+<p>predeldomain 内置 12 个查询平台，分三类：<strong>注册商 / 注册局网页接口</strong>（免密钥，
 零配置）、<strong>标准协议</strong>（WHOIS / RDAP）、<strong>云厂商官方 API</strong>（需密钥，最稳定）。
 用 <code>-w</code> 指定一个或多个，逗号分隔；每个平台独占一个线程，平台之间并发。</p>
 <h2 id="_2">平台总览<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
@@ -760,13 +767,27 @@
 <td>无</td>
 <td>whois 信息是否为 <code>No matching record</code></td>
 </tr>
+<tr>
+<td><code>apm</code></td>
+<td>APM 网页接口（<code>whois.apm.cn</code>）</td>
+<td><code>.cn</code> / <code>.top</code></td>
+<td>无</td>
+<td>响应中的 <code>record.available</code> 布尔值</td>
+</tr>
+<tr>
+<td><code>4cn</code></td>
+<td>四麦/数麦 whois 接口（<code>whois.4.cn</code>）</td>
+<td><code>.cn</code> / <code>.top</code></td>
+<td>无</td>
+<td>响应中的 <code>data.flag</code>（<code>meta_data</code> 兜底）</td>
+</tr>
 </tbody>
 </table>
 <p>所有平台请求都带超时（<code>--timeout</code>，默认 15 秒）。平台只给出<strong>确定的结论</strong>
 （可注册 / 不可注册）；没拿到注册状态就是「查询失败」，域名回池由其它平台
 接手，详见<a href="../01-architecture/">架构设计</a>。</p>
 <h2 id="_3">各平台说明<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:10"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><input id="__tabbed_1_7" name="__tabbed_1" type="radio" /><input id="__tabbed_1_8" name="__tabbed_1" type="radio" /><input id="__tabbed_1_9" name="__tabbed_1" type="radio" /><input id="__tabbed_1_10" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">qcloud</label><label for="__tabbed_1_2">westxyz</label><label for="__tabbed_1_3">zzidc</label><label for="__tabbed_1_4">nic</label><label for="__tabbed_1_5">whois</label><label for="__tabbed_1_6">rdap</label><label for="__tabbed_1_7">tencent</label><label for="__tabbed_1_8">guokeyun</label><label for="__tabbed_1_9">guokeyun_whois</label><label for="__tabbed_1_10">aliyun</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:12"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><input id="__tabbed_1_7" name="__tabbed_1" type="radio" /><input id="__tabbed_1_8" name="__tabbed_1" type="radio" /><input id="__tabbed_1_9" name="__tabbed_1" type="radio" /><input id="__tabbed_1_10" name="__tabbed_1" type="radio" /><input id="__tabbed_1_11" name="__tabbed_1" type="radio" /><input id="__tabbed_1_12" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">qcloud</label><label for="__tabbed_1_2">westxyz</label><label for="__tabbed_1_3">zzidc</label><label for="__tabbed_1_4">nic</label><label for="__tabbed_1_5">whois</label><label for="__tabbed_1_6">rdap</label><label for="__tabbed_1_7">tencent</label><label for="__tabbed_1_8">guokeyun</label><label for="__tabbed_1_9">guokeyun_whois</label><label for="__tabbed_1_10">apm</label><label for="__tabbed_1_11">4cn</label><label for="__tabbed_1_12">aliyun</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>腾讯云 whois 页面背后的接口（<code>dnspod.cloud.tencent.com</code>），免密钥。</p>
@@ -867,6 +888,51 @@
 </ul>
 </div>
 <div class="tabbed-block">
+<p>APM（<code>whois.apm.cn</code>）的域名查询接口，免密钥。</p>
+<ul>
+<li><strong>支持 <code>.cn</code> 与 <code>.top</code></strong>：实测（2027-01-01）两种后缀的已注册与未注册
+  样本均验证可用（<code>.top</code> 数据源为 <code>whois.nic.top</code>），响应结构一致；其它
+  后缀未验证，平台只声明 <code>.cn</code> / <code>.top</code>，查其它后缀时自动跳过并提示。</li>
+<li>响应 <code>ok</code> 为 <code>true</code> 且 <code>record.available</code> 为 <code>true</code>：可注册；<code>false</code>：
+  不可注册。<code>ok</code> 不为 <code>true</code> 归为瞬时错误回池；响应缺少已知标志归为
+  解析失败。</li>
+<li><strong>数据源降级不影响判定</strong>：接口内部先查 CNNIC whois，返回不完整时自动
+  降级到备用数据源（如 <code>4.cn</code>）并在 <code>record.errors</code> 记录降级原因——只要
+  <code>record.available</code> 是布尔值就以其为准，不视为查询失败。</li>
+<li>响应还附带注册信息（注册商、到期时间等）与 <code>quota</code> 用量字段，程序只
+  取 <code>available</code> 结论，其余不参与判定。</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">配额每天 20 次</p>
+<p>实测响应带 <code>quota</code> 字段（<code>used</code> / <code>limit</code>），<strong>匿名额度每天 20 次、
+次日重置</strong>，登录或授权后可提升。耗尽时返回 HTTP 429 与
+<code>code: "quota"</code>（「今日查询额度已用完」），程序归为「被限流」，
+域名回池由其它平台接手，不会误判结论。</p>
+<p>批量查询会在用满 20 次后很快触发「连续 5 次被限流 → 平台停用」，
+之后该批域名全部由其它平台接手。平台定位为<strong>补充渠道</strong>：请与免配额
+平台组合使用，勿单独承担批量查询。</p>
+</div>
+</div>
+<div class="tabbed-block">
+<p>四麦/数麦（<code>whois.4.cn</code>）的 whois 查询接口，免密钥、<strong>免 cookie</strong>
+（实测匿名 POST 成功，浏览器会话 cookie 非必需）。</p>
+<ul>
+<li><strong>支持 <code>.cn</code> 与 <code>.top</code></strong>：实测（2027-01-01）两种后缀的已注册与未注册
+  样本均验证可用，响应结构一致；其它后缀未验证，平台只声明 <code>.cn</code> /
+  <code>.top</code>，查其它后缀时自动跳过并提示。</li>
+<li>判定以 <code>data.flag</code> 为主：<code>"0"</code> 可注册、<code>"1"</code> 不可注册。<code>flag</code> 异常时
+  回退 <code>data.meta_data</code> 文案兜底（<code>No matching record</code> / <code>does not exist</code>
+  → 可注册，<code>Domain Name:</code> → 不可注册），避免把确定结论误判为解析失败。</li>
+<li><code>retcode</code> 不为 <code>0</code>（实测参数错误为 <code>801</code>）归为瞬时错误回池；响应缺少
+  已知标志归为解析失败。<code>data</code> 中的注册信息（持有人、注册商、到期时间）
+  不参与判定。</li>
+<li><strong>与 <code>apm</code> 降级数据源同源</strong>：<code>apm</code> 降级到 <code>4.cn</code> 时 <code>parser</code> 同为
+  <code>Duomai_Domain_Whois_Parser_Default</code>，是同一运营方（数麦/Duomai）的
+  whois 服务；若其整体故障，两渠道同时失效，仍有其它渠道兜底。</li>
+<li>未观察到配额或限流字段，请求间隔由 <code>--delay</code> 控制。</li>
+</ul>
+</div>
+<div class="tabbed-block">
 <p>阿里云官方 API <a href="https://help.aliyun.com/zh/dws/developer-reference/api-domain-2018-01-29-checkdomain"><code>CheckDomain</code></a>
 （RPC 风格 HMAC-SHA1 签名，不依赖云厂商 SDK）。</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">ALIYUN_ACCESS_KEY_ID</span><span class="o">=</span><span class="s2">"LTAI..."</span>
@@ -962,11 +1028,11 @@
 </tbody>
 </table>
 <h2 id="_5">组合建议<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># .cn：六个免密钥平台，覆盖全部候选</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>cn<span class="w"> </span>-w<span class="w"> </span>qcloud,westxyz,zzidc,guokeyun,guokeyun_whois,whois
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># .cn：八个免密钥平台，覆盖全部候选</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>cn<span class="w"> </span>-w<span class="w"> </span>qcloud,westxyz,zzidc,guokeyun,guokeyun_whois,apm,4cn,whois
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># .top：rdap 是注册局官方数据，配合网页接口兜底</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,westxyz,zzidc,whois
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>rdap,westxyz,zzidc,apm,4cn,whois
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># 有云厂商密钥时加上官方 API，稳定性最好</span>
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>predeldomain<span class="w"> </span>-s<span class="w"> </span>top<span class="w"> </span>-w<span class="w"> </span>tencent,aliyun,rdap,whois
@@ -974,6 +1040,7 @@
 <ul>
 <li><strong>至少给两个平台</strong>：单个平台一旦超时或限流，域名就会被判为查询失败而排除。</li>
 <li><strong>不要把 <code>nic</code> 当主力</strong>：每 IP 每小时 5 次的限制使它只能做补充。</li>
+<li><strong><code>apm</code> 同理</strong>：每天 20 次配额（匿名）使它只适合小批量或兜底。</li>
 <li><strong>批量查 <code>.cn</code> 时 <code>whois</code> 容易被 CNNIC 限流</strong>，有其它平台兜底时无妨。</li>
 </ul>
 <h2 id="_6">排查平台问题<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>

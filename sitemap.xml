@@ -1,3 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url>
+        <loc>https://predeldomain.gcli.cn/</loc>
+      </url>
+      <url>
+        <loc>https://predeldomain.gcli.cn/01-architecture/</loc>
+      </url>
+      <url>
+        <loc>https://predeldomain.gcli.cn/02-getting-started/</loc>
+      </url>
+      <url>
+        <loc>https://predeldomain.gcli.cn/03-configuration/</loc>
+      </url>
+      <url>
+        <loc>https://predeldomain.gcli.cn/04-platforms/</loc>
+      </url>
+      <url>
+        <loc>https://predeldomain.gcli.cn/05-cache/</loc>
+      </url>
+      <url>
+        <loc>https://predeldomain.gcli.cn/06-development/</loc>
+      </url>
 </urlset>

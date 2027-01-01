@@ -1,0 +1,1074 @@
+# predeldomain
+
+> 预删除域名查询：获取 .cn / .top 每日即将释放的域名，多平台并发确认是否可注册
+
+# Documentation
+
+# predeldomain
+
+predeldomain 是预删除域名查询工具：每日获取 `.cn`、`.top` 即将释放的域名 列表，按长度与字符模式筛选后，通过多个查询平台并发确认哪些域名**现在可以 注册**，结果保存到本地并推送通知。单进程命令行工具，不依赖数据库或常驻服务。
+
+## 能力一览
+
+- **预删除列表获取**：`.cn` 取自 CNNIC 公开的每日删除列表，`.top` 取自注册局 nic.top 的释放列表；按「早期 / 今日 / 明日 / 后期」四类归档。
+- **筛选**：按域名主体长度（1–10）与字符模式（数字 + 字母 / 纯数字 / 纯字母） 过滤，只保留你关心的短域名。
+- **多平台并发查询**：内置 10 个查询平台，覆盖注册商网页接口、WHOIS / RDAP 标准协议与云厂商官方 API；每个平台独占一个线程串行请求，平台之间并发。
+- **失败回池**：某平台查询失败的域名放回待查池，由其它尚未尝试过的平台接手； 同一平台不重复查询同一域名；全部平台失败才判定为查询失败。
+- **限流保护**：平台各自声明最小请求间隔；被限流时指数退避，凭据失效时直接 停用该平台，其余平台照常工作。
+- **缓存池**：待查池与结果池。未配置时使用进程内存；配置 Redis / Valkey 后 中断可续查，有效期内的结论直接复用。
+- **结果输出**：text / json 两种格式落盘；可注册结果另存为独立结果文件，供外部脚本读取推送。
+- **容器化**：官方镜像内置系统 `whois` 命令与 Redis 客户端，多架构 （amd64 / arm64），提供国内镜像源构建文件。
+
+## 阅读路径
+
+| 我想…… | 看这里 |
+| --- | --- |
+| 尽快跑起来 | [快速开始](<https://predeldomain.gcli.cn/02-getting-started/index.md>) |
+| 查命令行参数与环境变量 | [配置参考](<https://predeldomain.gcli.cn/03-configuration/index.md>) |
+| 了解各查询平台的能力与限制 | [查询平台](<https://predeldomain.gcli.cn/04-platforms/index.md>) |
+| 用 Redis 缓存、中断后续查 | [缓存池](<https://predeldomain.gcli.cn/05-cache/index.md>) |
+| 本地开发、构建、写文档 | [本地开发](<https://predeldomain.gcli.cn/06-development/index.md>) |
+| 了解代码结构与调度机制 | [架构设计](<https://predeldomain.gcli.cn/01-architecture/index.md>) |
+
+# 架构设计
+
+predeldomain 是单进程 Python 命令行工具，核心分层为 **列表来源（Provider）→ 缓存池（Pool）→ 调度器（Query）→ 查询平台（Platform）**，由 `app/entry.py` 编排。所有状态都在进程内或 Redis / Valkey 中，不依赖数据库与常驻服务。
+
+## 数据流
+
+```
+flowchart LR
+    SRC[CNNIC / nic.top<br>预删除列表] -->|下载 · 筛选| P[Provider<br>四类归档]
+    P -->|今日候选| S[Scheduler<br>预查结果池]
+    S -->|命中| R[(结果池)]
+    S -->|未命中| Q[(待查池)]
+    Q --> W1[Worker · qcloud]
+    Q --> W2[Worker · westxyz]
+    Q --> W3[Worker · rdap]
+    W1 -->|结论| R
+    W2 -->|结论| R
+    W3 -->|结论| R
+    W1 -->|失败回池| Q
+    W2 -->|失败回池| Q
+    W3 -->|失败回池| Q
+    R -->|可注册| OUT[落盘 · 通知]
+```
+
+## 一次运行的步骤
+
+1. **解析参数**：`-w` 按逗号拆成平台名列表。
+2. **筛选平台**：未登记的名字直接报错退出；不支持所查后缀或缺少凭据的平台 跳过并在标准错误提示；一个可用平台都不剩则报错退出。这一步在下载列表之前 完成，配置问题尽早暴露。
+3. **建立缓存池**：给出 Redis / Valkey 地址时在此连接，连不上即报错退出， 不悄悄退回内存。
+4. **下载并筛选列表**：`Provider` 拉取预删除列表，按长度与字符模式筛选， 归档为四类。下载失败时隔 10 秒重试（最多 5 次）并换用解析到的其它地址， 见 [配置参考](<https://predeldomain.gcli.cn/03-configuration/index.md>)。
+5. **调度查询**：先查结果池，命中直接采用；未命中的进入待查池，为每个可用 平台启动一个线程。
+6. **收尾**：所有线程结束后，仍留在待查池的域名判定为查询失败，汇总统计。
+7. **回填与输出**：今日列表只保留「可注册」的域名并保持排序，落盘并发送通知。
+
+`-w` 留空时跳过第 2（除解析外）、3、5、6 步，今日列表就是来源列表中符合 筛选条件的全部域名。
+
+## 模块划分（src/predeldomain/）
+
+| 模块 | 职责 |
+| --- | --- |
+| `__init__.py` | 入口：命令行参数定义、`main()`、异常到退出码的转换 |
+| `app/entry.py` | 编排；平台可用性筛选；日志与可注册结果文件写出 |
+| `provider/provider.py` | 列表来源基类：下载、字符模式筛选、四类归档接口 |
+| `provider/provider_cn.py` | `.cn`：CNNIC 三个 TXT 列表 |
+| `provider/provider_top.py` | `.top`：nic.top 释放列表（CSV，GBK 编码），按释放时间分类 |
+| `platform/base.py` | 平台契约：`Verdict`、`PlatformError` 及四个子类、`Platform` 抽象基类 |
+| `platform/http.py` | HTTP 平台公共部分：每实例一个 `Session`、超时、状态码到失败分类的映射 |
+| `platform/registry.py` | 平台名到类的登记表，`list_platforms()` 即命令行帮助里的名字 |
+| `platform/*.py` | 各平台实现：「响应 → 结论」为不联网的纯函数，发请求的部分尽量薄 |
+| `pool/base.py` | 池接口：`DomainQueue`（待查）、`ResultStore`（结果）、`ClaimState` |
+| `pool/memory.py` | 进程内存实现；程序结束后不保留 |
+| `pool/redis_pool.py` | Redis / Valkey 实现；客户端惰性导入 |
+| `query/worker.py` | 平台线程：领取 → 等够间隔 → 查询 → 回报；退避与停用 |
+| `query/scheduler.py` | 预查结果池、重建待查池、启动线程、收尾与统计 |
+| `utils/enum.py` | 字符模式枚举 `Mode` |
+
+## 查询结论：三态而非布尔
+
+平台对一次查询只给出两种确定结论，查询本身失败则抛异常：
+
+| 结果 | 表达方式 | 含义 |
+| --- | --- | --- |
+| 可注册 | `Verdict.AVAILABLE` | 平台确认域名当前未被注册 |
+| 不可注册 | `Verdict.UNAVAILABLE` | 已注册、暂停注册、黑名单、预登记等 |
+| 查询失败 | 抛 `PlatformError` 子类 | 平台没能取得注册状态 |
+
+**「查询失败」绝不折叠成「不可注册」**。旧实现把任何异常都当作不可注册， 一次网络抖动就会让一个可注册的域名从今日列表里消失。
+
+失败按原因分为四类，调度器据此区别对待：
+
+| 异常 | 原因 | 调度器的处理 |
+| --- | --- | --- |
+| `TransientError` | 瞬时错误：超时、连接失败、HTTP 5xx、业务侧查询失败 | 回池，继续 |
+| `RateLimitedError` | 被限流：HTTP 429、限流文案 | 回池并退避 |
+| `ConfigError` | 凭据或配置错误：HTTP 401 / 403、密钥被拒、缺少系统命令 | 回池并停用该平台 |
+| `ParseError` | 响应无法解析：不含任何已知的状态标志 | 回池，继续 |
+
+## 调度机制（query/）
+
+### 一线程一平台
+
+调度器为每个可用平台启动一个 `Worker` 线程，线程数恒等于可用平台数。同一 平台的全部请求都在它自己的线程内串行发出，因此**同一平台永远不会被并发 请求**，平台之间则并发。每个 `Worker` 独享一个 `requests.Session`，无需加锁。
+
+### 原子领取
+
+`DomainQueue.claim(platform)` 在同一把锁内完成「读—改—写」，返回三种状态：
+
+| 状态 | 含义 | Worker 的动作 |
+| --- | --- | --- |
+| `CLAIMED` | 领到一个该平台尚未尝试过的域名 | 查询它 |
+| `BLOCKED` | 暂无可领的域名，但**仍有域名在途** | 等待池状态变化后重试 |
+| `DONE` | 无可领的域名，且**没有域名在途** | 退出 |
+
+「无可领取」与「在途数为零」必须在同一把锁内一起判断。若分两次读取，会出现 这样的竞态：线程 A 判定无可领取 → 线程 B 领走域名并立刻失败回池 → A 读到 在途数为零于是退出；此后这个域名只差 A 没试过，却再无线程会领取它，程序 一直等待。
+
+### 失败回池
+
+- 查询失败时 `release(domain, platform)`：记下「该平台已在此域名上失败」， 域名回到待查池。
+- `claim` 会跳过已在当前平台上失败过的域名，因此**同一平台不会重复查询同一 域名**，回池的域名只会被其它平台接手。
+- 得出结论时 `complete(domain, verdict, platform)`：写入结果池，域名从待查池 移除，不再出现。
+- 域名已在**所有**参与的平台上失败后，没有任何线程能再领取它，收尾时判定 为「查询失败」并从待查池移除，不再重试。
+
+### 限速
+
+每个平台线程相邻两次请求的间隔不小于 `max(--delay, 平台声明的最小间隔)`。 首次请求不等待；之后只补足剩余间隔，查询本身耗费的时间计入间隔。
+
+### 退避与停用
+
+| 触发 | 处理 |
+| --- | --- |
+| 被限流 | 指数退避：首次 30 秒，逐次翻倍，上限 15 分钟；期间不领取新域名 |
+| 连续 5 次被限流 | 停用该平台（本次运行内不再领取） |
+| 凭据或配置错误 | 不退避，立即停用该平台 |
+
+被停用的平台在标准错误给出提示，它因停用原因失败的域名回池，仍可被其它平台 领取；只要还有一个平台在跑，运行继续。
+
+### 终止条件
+
+每个 Worker 领取得到 `DONE` 即退出。等待不会死锁：在途的查询必然返回（所有 平台请求都有超时上限），返回时的 `complete` / `release` 会唤醒等待者。主线程 等待全部线程结束后，把待查池中残留的域名统一记为查询失败。
+
+## 列表来源（provider/）
+
+### .cn
+
+CNNIC 公开的三份纯文本列表，每行形如 `[abc.cn]`：
+
+| 文件 | 地址 | 归档为 |
+| --- | --- | --- |
+| `1todayDel.txt` | [https://www.cnnic.cn/NMediaFile/domain\_list/1todayDel.txt](<https://www.cnnic.cn/NMediaFile/domain_list/1todayDel.txt>) | 今日 |
+| `future1todayDel.txt` | [https://www.cnnic.cn/NMediaFile/domain\_list/future1todayDel.txt](<https://www.cnnic.cn/NMediaFile/domain_list/future1todayDel.txt>) | 明日 |
+| `future2todayDel.txt` | [https://www.cnnic.cn/NMediaFile/domain\_list/future2todayDel.txt](<https://www.cnnic.cn/NMediaFile/domain_list/future2todayDel.txt>) | 后期 |
+
+「早期」恒为空。今日列表不做时间判断：文件里出现的都算今日。
+
+**刷新时间**（均为北京时间）：每份文件首行内嵌 `==…DeleteList.txt Create at <时间戳>==`，这是**创建时间**；HTTP `Last-Modified` 响应头是**发布时间**。2027-01-01 实测：三份文件依次创建于 05:52:20、05:52:23、 05:52:26，`Last-Modified` 统一为 05:52:26——生成后立即发布、一次性上架。即每天 凌晨 05:52 左右创建并发布当日新批次，此后抓取即最新数据。这是单日样本，时段 稳定性尚未经多日观测验证。
+
+### .top
+
+nic.top 的释放列表 [https://www.nic.top/upload/top/dellist.csv](<https://www.nic.top/upload/top/dellist.csv>)（`dellist.csv`， GBK 编码，两列：域名、释放日期时间，**北京时间**）。释放批次固定在每天 02:00， 程序按释放时间与当前时间分类：
+
+| 释放时间 | 归档为 |
+| --- | --- |
+| 早于今天 | 早期 |
+| 今天，且时刻不晚于现在 | 今日 |
+| 今天，但时刻晚于现在 | 跳过（尚未释放） |
+| 明天 | 明日 |
+| 晚于明天 | 后期 |
+
+**刷新时间**：判断方式与 .cn 不同——文件内没有生成时间戳，且站点经阿里云 CDN 分发（`Last-Modified` 可能反映缓存版本），因此需要两步：
+
+1. **源站文件时间**：加随机查询参数绕开 CDN 缓存（响应头 `x-cache: MISS` 即 回源成功），看回源后的 `Last-Modified`。2027-01-01 实测：源站文件仍是 2026-12-31 15:13（北京时间）的版本，与 CDN 缓存版本字节级一致——当天 （元旦）并未刷新。
+2. **内容数据窗口**：统计「释放日期」列的日期分布，间接印证文件版本。实测 52.3 万条覆盖 2026-12-18 → 2027-01-17 共 31 天、连续无缺口，时刻全部为 UTC+8 的 2:00——那是注册局**批量释放域名**的时刻，不是列表文件的刷新时间。
+
+单个样本推不出更新规律：昨日（12-31）的文件更新于 15:13，而今日截至 16:15 仍是旧版，说明没有固定的凌晨更新，节假日可能停更。要确认规律需多日采样 `Last-Modified` 与日期窗口。
+
+> [!NOTE]
+>
+> **时区**
+>
+> 分类用的是运行环境的本地时间，而列表里的时间是北京时间。容器默认 UTC， 会让「今日」的判定与结果文件名偏差 8 小时；在容器里请设置 `TZ=Asia/Shanghai`，详见[快速开始](<https://predeldomain.gcli.cn/02-getting-started/index.md#docker>)。
+
+## 结果池与待查池
+
+两种池的语义、内存与 Redis 两种实现、键设计与续查行为见 [缓存池](<https://predeldomain.gcli.cn/05-cache/index.md>)。设计要点：命中判断放在入池之前，调度器只处理真正要查 的域名，Worker 里没有缓存分支；查询失败的结论不写入结果池。
+
+## 新增一个查询平台
+
+在 `platform/` 下新建模块，实现 `Platform` 的 `check()`，把「响应 → 结论」 写成不联网的纯函数，再到 `registry.py` 登记一行。平台通过类属性声明自己： `name`（命令行用的名字）、`supported_suffixes`（支持的后缀，`None` 表示不限）、 `required_env`（凭据环境变量，为空表示无需凭据）、`min_interval`（最小请求 间隔）。调度器、缓存池与命令行都不需要改动。详见 [本地开发](<https://predeldomain.gcli.cn/06-development/index.md>)的「新增查询平台」一节。
+
+# 快速开始
+
+predeldomain 是一次性运行的命令行工具：执行、查询、落盘、退出。以下按 「安装 → 首次运行 → 查看结果」走通，再给出 Docker 用法与通知配置。
+
+## 前置要求
+
+- Python 3.10 – 3.15
+- 使用 `whois` 查询平台时需要系统自带的 `whois` 命令（Debian / Ubuntu： `apt install whois`；Alpine：`apk add whois`；macOS 自带）。其它平台不需要。
+- 使用 Redis / Valkey 缓存池时安装带 Redis 客户端的版本： `pip install "predeldomain[redis]"`（uv：`uv tool install "predeldomain[redis]"`）
+
+## 安装
+
+[uv](<https://docs.astral.sh/uv/>) 是更快的 Python 包管理器，适合把 predeldomain 装成全局命令行工具：
+
+```bash
+# 安装 uv（已安装可跳过）
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 作为全局命令行工具安装
+uv tool install predeldomain
+
+# 从 GitHub 源码安装（最新开发版）
+uv tool install git+https://github.com/jetsung/predeldomain.git
+
+# 指定分支（如开发分支 dev）
+uv tool install git+https://github.com/jetsung/predeldomain.git@dev
+
+# 需要 Redis / Valkey 缓存池时
+uv tool install "predeldomain[redis]"
+
+predeldomain --help
+```
+
+不想安装时，可用 `uvx` 临时运行：
+
+```bash
+uvx predeldomain -s cn -l 4 -m 3 -w qcloud
+```
+
+在已有项目中作为依赖管理时：
+
+```bash
+uv add predeldomain
+uv run predeldomain -s cn -l 4 -m 3
+```
+
+```bash
+pip install predeldomain
+
+# 从 GitHub 源码安装（最新开发版）
+pip install git+https://github.com/jetsung/predeldomain.git
+
+# 指定分支（如开发分支 dev）
+pip install git+https://github.com/jetsung/predeldomain.git@dev
+
+# 需要 Redis / Valkey 缓存池时
+pip install "predeldomain[redis]"
+```
+
+```bash
+git clone https://github.com/jetsung/predeldomain.git
+cd predeldomain
+pip install .
+```
+
+开发环境（可编辑安装，含测试依赖）见[本地开发](<https://predeldomain.gcli.cn/06-development/index.md>)。
+
+官方镜像已内置系统 `whois` 命令与 Redis 客户端，`whois` 平台与缓存池 开箱可用。标签：`latest`、`main`、`dev`、`<版本号>`。
+
+| Registry | 镜像 |
+| --- | --- |
+| [Docker Hub](<https://hub.docker.com/r/jetsung/predeldomain>) | `jetsung/predeldomain` |
+| [GitHub Container Registry](<https://github.com/jetsung/predeldomain/pkgs/container/predeldomain>) | `ghcr.io/jetsung/predeldomain` |
+| 腾讯云 | `ccr.ccs.tencentyun.com/jetsung/predeldomain` |
+| 阿里云 | `registry.cn-guangzhou.aliyuncs.com/jetsung/predeldomain` |
+
+用法见下方 [Docker](<#docker>)。
+
+## 首次运行
+
+```bash
+# 默认：.cn，域名主体长度 ≤ 3，数字 + 字母；不查询可用性，直接输出今日列表
+predeldomain
+
+# .top：用 rdap 与 whois 两个平台并发查询，并把每个域名的结论打印出来
+predeldomain -s top -w rdap,whois -o
+```
+
+只关心可以立刻注册的域名时必须给 `-w`：留空表示不查询，今日列表就是来源 列表里符合筛选条件的全部域名（其中绝大多数已被注册）。
+
+查询结束后标准错误会输出一行统计：
+
+```text
+统计: 已查询 10，可注册 9，不可注册 1，查询失败 0，缓存命中 0
+```
+
+## 查看结果
+
+结果文件写在**运行时所在的目录**，按后缀与日期命名：
+
+| 文件 | 内容 |
+| --- | --- |
+| `{后缀}_{日期}.log` | 今日过期且可注册；为空时不生成 |
+| `{后缀}_{日期}_prev.log` | 早期过期的域名 |
+| `{后缀}_{日期}_next.log` | 明日过期 + 明日以后过期，两段各有标题行 |
+| `{后缀}_{日期}_json.log` | 用 `-t json` 时的完整数组 |
+
+```bash
+predeldomain -s top -w rdap,whois      # 在当前目录生成 top_2026-12-27.log 等文件
+cat top_2026-12-27.log                 # 今日可注册
+sed -n '2,/=====/p' top_2026-12-27_next.log   # 明日过期
+```
+
+想换位置就先 `cd` 到目标目录再运行。
+
+> [!WARNING]
+>
+> **今日可注册的域名随时会被抢注**
+>
+> 预删除域名在释放当天竞争激烈，尤其是 2–3 位的 `.cn`。查询结论只代表 查询那一刻的状态，要注册请尽快到注册商处确认。
+
+## Docker
+
+镜像入口即 `predeldomain`，`docker run` 后面的参数原样传给它。镜像工作目录 为 `/app`，结果文件写到工作目录，因此要把一个宿主机目录挂进去。
+
+```bash
+mkdir -p out
+docker run --rm \
+  -e TZ=Asia/Shanghai \
+  -v "$(pwd)/out:/out" -w /out \
+  jetsung/predeldomain:latest \
+  -s top -w rdap,whois -o
+```
+
+结果落在 `./out`。国内拉取 Docker Hub 慢时，把镜像名换成腾讯云或阿里云 的地址。
+
+提供两份构建文件（除镜像源外完全一致）：`docker/Dockerfile`（官方源， 供 CI / 上线）与 `docker/CN.Dockerfile`（国内镜像源：apk 走清华，pip 走 阿里云）。构建上下文是仓库根目录。
+
+```bash
+# 中国网络环境把 -f 换成 docker/CN.Dockerfile
+docker build -f docker/Dockerfile -t predeldomain:dev .
+
+mkdir -p out
+docker run --rm \
+  -e TZ=Asia/Shanghai \
+  -v "$(pwd)/out:/out" -w /out \
+  predeldomain:dev \
+  -s top -w rdap,whois -o
+```
+
+> [!WARNING]
+>
+> **容器里务必设置 TZ**
+>
+> 列表里的释放时间是北京时间，而镜像默认 UTC。不设置时区会让「今日」的 判定与结果文件名的日期偏差 8 小时：北京时间 12 月 27 日凌晨到 8 点之间 运行，会被当成 12 月 26 日。
+
+镜像已带 Redis 客户端，把 Redis / Valkey 的地址传进去即可：
+
+```bash
+docker run --rm \
+  -e TZ=Asia/Shanghai \
+  -v "$(pwd)/out:/out" -w /out \
+  jetsung/predeldomain:latest \
+  -s top -w rdap,whois --redis redis://host.docker.internal:6379/0
+```
+
+容器访问宿主机上的 Redis 用 `host.docker.internal`（Linux 需加 `--add-host=host.docker.internal:host-gateway`）。缓存池的行为见 [缓存池](<https://predeldomain.gcli.cn/05-cache/index.md>)。
+
+## 结果文件与外部推送
+
+查询结束后，可注册域名会写入当前目录的结果文件 `{suffix}_{日期}_available.log`（如 `cn_2026-12-30_available.log`）：每行一个 完整域名，按字典序排序；无可注册域名时生成空文件。未启用查询平台（`-w` 留空）时不生成结果文件。
+
+本项目不再内置推送。需要推送时，安装 [ipush](<https://pypi.org/project/ipush/>) 库编写外部脚本，读取结果文件后发送：
+
+```bash
+pip install -U ipush
+```
+
+```python
+# push_available.py：读取结果文件，推送今日可注册域名
+import os
+import sys
+
+from ipush import PushDeer
+
+notify = PushDeer(token=os.environ['PUSHDEER_TOKEN'])
+
+with open(sys.argv[1], encoding='utf-8') as f:
+    domains = [line.strip() for line in f if line.strip()]
+
+if domains:
+    res = notify.send('今日可注册域名:\n' + '\n'.join(domains), title='预删除域名查询')
+    if not res.ok:
+        print(f'推送失败: {res.error}')
+```
+
+```bash
+export PUSHDEER_TOKEN=""
+predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz \
+  && python push_available.py "cn_$(date +%F)_available.log"
+```
+
+### 更换推送渠道
+
+ipush 的所有平台遵循同一套接口：构造时传入平台凭据，`send(message)` 发送并 返回统一的 `PushResult`（`res.ok` 判断成功、`res.error` 查看失败原因）。换 渠道只需替换 `notify` 的构造，脚本其余部分不变：
+
+```python
+from ipush import Lark  # Lark / 飞书群机器人
+
+notify = Lark(token='...', secret='...')
+
+from ipush import Dingtalk  # 钉钉群机器人
+
+notify = Dingtalk(token='...', secret='...')
+
+from ipush import Telegram  # Telegram Bot
+
+notify = Telegram(token='...', chat_id='...')
+
+from ipush import Bark  # Bark (iOS)
+
+notify = Bark(token='...')
+
+from ipush import Pusher, push  # 按名称创建 / 一次性发送
+
+notify = Pusher('pushdeer', token='...')
+push('bark', '今日可注册域名: ...', token='...')
+```
+
+常用平台与所需凭据：
+
+| 渠道 | 构造 | 凭据 |
+| :--- | :--- | :--- |
+| PushDeer | `PushDeer(token=...)` | `PUSHDEER_TOKEN` |
+| Lark / 飞书群 | `Lark(token=..., secret=...)` | `LARK_TOKEN`、`LARK_SECRET`（secret 可选） |
+| 钉钉群 | `Dingtalk(token=..., secret=...)` | `DINGTALK_TOKEN`、`DINGTALK_SECRET`（secret 可选） |
+| Telegram | `Telegram(token=..., chat_id=...)` | Bot Token 与 `chat_id` |
+| Bark (iOS) | `Bark(token=...)` | Bark App 的推送 Key |
+| 企业微信群 | `WeCom(token=...)` | 群机器人 Webhook Key |
+
+内置 Telegram、钉钉、飞书 / Lark、企业微信、Bark、Chanify、PushDeer、 PushPlus 等 22 个平台；各平台凭据获取方式、`markdown` / `html` 格式与自建 服务地址见 [ipush 文档](<https://pypush.gcli.cn/>)。
+
+## 下一步
+
+- 全部参数与环境变量见[配置参考](<https://predeldomain.gcli.cn/03-configuration/index.md>)
+- 各查询平台的能力、限制与组合建议见[查询平台](<https://predeldomain.gcli.cn/04-platforms/index.md>)
+
+# 配置参考
+
+predeldomain 没有配置文件，全部通过**命令行参数**与**环境变量**配置。命令行 参数决定这一次运行查什么、怎么查；环境变量提供凭据、缓存地址与通知渠道。
+
+## 命令行参数
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `-d`, `--delay` | `3` | 每个平台线程相邻两次请求的最小间隔（秒），取值 1–29。平台自己声明的最小间隔更大时以平台为准 |
+| `-l`, `--length` | `3` | 域名主体长度上限（不含后缀），取值 1–10 |
+| `-m`, `--mode` | `1` | 字符模式：`1` 数字 + 字母，`2` 纯数字，`3` 纯字母 |
+| `-o`, `--output` | 关闭 | 在标准输出为每个域名打印一行结论与得出结论的平台 |
+| `-s`, `--suffix` | `cn` | 域名后缀：`cn` 或 `top` |
+| `-t`, `--type` | `text` | 结果文件格式：`text` 拆成多个文件，`json` 保存为完整数组 |
+| `-w`, `--whois` / `--platform` | 空 | 查询平台，逗号分隔。**留空表示不查询可用性** |
+| `-r`, `--redis` | 空 | Redis / Valkey 连接地址；给出时优先于环境变量 `REDIS_URL` |
+| `-c`, `--cache-ttl` | `3600` | 结果池中结论的有效期（秒） |
+| `-n`, `--no-cache` | 关闭 | 关闭结果复用：既不读取也不写入结果池 |
+| `-T`, `--timeout` | `15` | 单次请求的超时（秒），下载预删除列表与平台查询共用 |
+| `-C`, `--cdn` | 空 | 列表下载的 CDN 前缀，逗号分隔；直连的尝试全部失败后依次尝试，也可用环境变量 `CDN` |
+| `-v`, `--version` | — | 打印版本号 |
+
+> [!NOTE]
+>
+> **\--whois 是沿用的历史名称**
+>
+> 平台早已不止 WHOIS，`--whois` 是为兼容保留的原参数名；它另有同义别名 `--platform`，两者完全等价。
+
+> [!NOTE]
+>
+> **\--delay 的取值范围**
+>
+> `--help` 中显示的是 `1s to 30s`，但实际可接受的最大值是 29。
+
+`-w` 的完整用法与各平台说明见[查询平台](<https://predeldomain.gcli.cn/04-platforms/index.md>)，`--redis`、 `--cache-ttl`、`--no-cache` 见[缓存池](<https://predeldomain.gcli.cn/05-cache/index.md>)。
+
+## 环境变量
+
+| 变量 | 用途 | 未设置时 |
+| --- | --- | --- |
+| `PROXY` | 下载预删除列表时前置到地址前的代理前缀 | 直连 |
+| `CDN` | 列表下载的 CDN 前缀，逗号分隔，等价于 `--cdn` | 不使用 CDN |
+| `REDIS_URL` | 缓存池的 Redis / Valkey 连接地址 | 使用进程内存 |
+| `TENCENT_SECRET_ID` / `TENCENT_SECRET_KEY` | `tencent` 平台的 API 密钥 | `tencent` 不参与查询 |
+| `ALIYUN_ACCESS_KEY_ID` / `ALIYUN_ACCESS_KEY_SECRET` | `aliyun` 平台的 AccessKey | `aliyun` 不参与查询 |
+| `XDG_CACHE_HOME` | `rdap` 引导文件缓存所在目录的父目录 | `~/.cache` |
+
+`PROXY` 的值会直接拼在列表下载地址之前，例如 `PROXY=https://example.com/` 时实际请求 `https://example.com/https://www.cnnic.cn/...`。
+
+> [!NOTE]
+>
+> **列表下载失败时**
+>
+> 连接失败、超时、下到一半断开，或状态码不是 200，都会在间隔 10 秒后重试， 最多重试 5 次；每次重试换用来源站点域名解析到的下一个地址——某个节点 拒绝服务时，另一个节点往往仍然可用。每次失败都在标准错误提示进度； 全部失败则以退出码 1 结束。
+
+> [!NOTE]
+>
+> **\--cdn 与 PROXY 的区别**
+>
+> `--cdn`（或环境变量 `CDN`）不影响直连请求：直连的尝试全部失败后，才依次 改经各 CDN 前缀下载，例如 `--cdn https://filetas.asfd.cn/` 会请求 `https://filetas.asfd.cn/https://www.cnnic.cn/...`。`PROXY` 则是把前缀 拼在所有列表请求之前；设置了 `PROXY` 时 `--cdn` 不生效。
+
+## 示例
+
+```bash
+predeldomain -s top -l 3 -m 1 -w rdap,westxyz,zzidc,whois -o
+```
+
+四个平台各占一个线程并发查询；某个平台失败的域名由其它平台接手。
+
+```bash
+predeldomain -s cn -l 3 -w qcloud,westxyz,zzidc,whois
+```
+
+`.cn` 没有 RDAP 服务，`rdap` 会被跳过；`qcloud` 不支持 `.top` 但支持 `.cn`。
+
+```bash
+predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz,zzidc -d 1 -o
+```
+
+`-l 4 -m 3` 筛出长度不超过 4 的纯字母域名。更短的组合极少出现在删除 列表里，所以基本就是 4 位的；真有更短的也会一并包含。实测 1600 多个 候选用这三个免密钥平台并发查询，约 10 分钟完成。
+
+- 不带 `whois`：一次查上千个域名时，它很容易被 CNNIC 限流。
+- `-d 1` 把每个平台的请求间隔从默认的 3 秒缩短到 1 秒。平台限流时 程序会自动退避，域名不会丢。
+- `-o` 只影响标准输出：逐个打印结论与判定平台，想留档就把它重定向到 文件。今日可注册的域名照常写进结果文件。
+
+CNNIC 的今日删除列表每天更新一次，首行注明生成时间。在它更新之前 运行，查到的是前一天的列表。
+
+```bash
+predeldomain -s cn -l 4
+```
+
+`-w` 留空：不发起任何查询，今日列表就是来源列表中符合筛选条件的全部 域名。
+
+```bash
+export REDIS_URL="redis://127.0.0.1:6379/0"
+predeldomain -s top -w rdap,whois
+
+# 或用命令行参数（优先于环境变量）
+predeldomain -s top -w rdap,whois --redis "redis://127.0.0.1:6379/0"
+```
+
+```bash
+export TENCENT_SECRET_ID="AKID..."
+export TENCENT_SECRET_KEY="..."
+export ALIYUN_ACCESS_KEY_ID="LTAI..."
+export ALIYUN_ACCESS_KEY_SECRET="..."
+predeldomain -s top -w tencent,aliyun,rdap
+```
+
+未配置凭据的平台自动跳过并提示，不影响其它平台。
+
+```bash
+predeldomain -s top -w rdap -t json
+```
+
+结果写入 `top_<日期>_json.log`，结构为四段数组： `[早期, 今日, 明日, 后期]`，各段内是去掉后缀的域名主体。
+
+## 退出码
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 正常结束。**有域名被判定为查询失败时也是 0**，失败情况只体现在统计里 |
+| `1` | 运行错误：未登记的平台名、没有可用平台、Redis / Valkey 连不上、列表下载失败等 |
+| `2` | 命令行参数不合法 |
+| `130` | 用户中断（Ctrl-C） |
+
+## 输出约定
+
+- **标准输出**：只有 `-o` 开启时才有内容，每个域名一行 `{域名} is available: {True/False} (via {平台})`。适合重定向后另作处理。
+- **标准错误**：跳过的平台、被停用的平台、单个平台的查询失败、查询失败的 域名清单，以及结束时的统计行。进度与诊断信息都在这里，不污染标准输出。
+- **结果文件**：写在运行时所在目录，命名规则见 [快速开始](<https://predeldomain.gcli.cn/02-getting-started/index.md>)的「查看结果」一节。
+
+# 查询平台
+
+predeldomain 内置 12 个查询平台，分三类：**注册商 / 注册局网页接口**（免密钥， 零配置）、**标准协议**（WHOIS / RDAP）、**云厂商官方 API**（需密钥，最稳定）。 用 `-w` 指定一个或多个，逗号分隔；每个平台独占一个线程，平台之间并发。
+
+## 平台总览
+
+| 平台 | 类型 | 支持后缀 | 凭据 | 判定依据 |
+| --- | --- | --- | --- | --- |
+| `qcloud` | 腾讯云网页接口 | 仅 `.cn` | 无 | 响应中的 `code` 与提示文案 |
+| `westxyz` | 西部数码网页接口 | 不限 | 无 | 响应中的 `code` 与注册日期 |
+| `zzidc` | 景安网络网页接口 | 不限 | 无 | 响应中的 `val` 字段 |
+| `nic` | nic.top 注册局接口 | 仅 `.top` | 无 | 响应文案 |
+| `whois` | WHOIS 标准协议 | 不限 | 无 | 系统 `whois` 命令的输出 |
+| `rdap` | RDAP 标准协议 | 有 RDAP 服务的后缀 | 无 | HTTP 状态码 |
+| `tencent` | 腾讯云官方 API `CheckDomain` | 不限 | `TENCENT_SECRET_ID` / `TENCENT_SECRET_KEY` | 响应中的 `Available` |
+| `aliyun` | 阿里云官方 API `CheckDomain` | 不限 | `ALIYUN_ACCESS_KEY_ID` / `ALIYUN_ACCESS_KEY_SECRET` | 响应中的 `Avail` |
+| `guokeyun` | 国科云 `checkDomain` 接口 | 仅 `.cn` | 无 | 响应中的 `data.result` 布尔值 |
+| `guokeyun_whois` | 国科云 whois 接口（备用渠道） | 仅 `.cn` | 无 | whois 信息是否为 `No matching record` |
+| `apm` | APM 网页接口（`whois.apm.cn`） | `.cn` / `.top` | 无 | 响应中的 `record.available` 布尔值 |
+| `4cn` | 四麦/数麦 whois 接口（`whois.4.cn`） | `.cn` / `.top` | 无 | 响应中的 `data.flag`（`meta_data` 兜底） |
+
+所有平台请求都带超时（`--timeout`，默认 15 秒）。平台只给出**确定的结论** （可注册 / 不可注册）；没拿到注册状态就是「查询失败」，域名回池由其它平台 接手，详见[架构设计](<https://predeldomain.gcli.cn/01-architecture/index.md>)。
+
+## 各平台说明
+
+腾讯云 whois 页面背后的接口（`dnspod.cloud.tencent.com`），免密钥。
+
+- **仅支持 `.cn`**：实测该接口对 `.top` 一律返回 `FailedOperation.GetWhoisInfoFailed`，对已注册域名也是如此，因此平台只 声明 `.cn`；查 `.top` 时自动跳过并提示。
+- 未注册时响应 `code` 为 `FailedOperation.DomainNotRegisterFailed` 且提示 「域名未注册」；已注册时 `code` 为 `0` 并附带 whois 信息。
+
+西部数码（`west.xyz`）的 whois 查询接口，免密钥。
+
+- 响应 `code` 为 `100` 且注册日期为空：可注册；`code` 为 `200` 且有注册 日期：不可注册。
+- 其它 `code`（如 `500`「请重试」）无法与真正的错误区分，归为查询失败。
+
+景安网络（`zzidc.com`）的域名查询接口，免密钥。
+
+- 响应中 `val` 为 `1`：可注册；`2`：不可注册；其它取值归为查询失败。
+
+`.top` 注册局 nic.top 的查询接口，免密钥，**仅支持 `.top`**。
+
+> [!WARNING]
+>
+> **每 IP 每小时 5 次**
+>
+> 该接口限制每个 IP 每小时最多查询 5 次，超出后返回「查询过于频繁」。 平台为此声明了 **12 分钟**的最小请求间隔，被限流时会退避。这意味着 只要用 `nic` 查 3 个以上域名，整次运行至少持续 12 分钟——**不建议 单独使用**，批量查询请与 `rdap` 等平台组合，由它们承担主要查询量。
+
+- 接口要求提交**不带后缀的域名主体**（查 `abc.top` 时提交 `abc`）。
+- 「查询过于频繁」归为被限流，而不是不可注册。
+
+标准 WHOIS 协议，依赖 Python 的 `whois` 库，而该库通过子进程调用 **系统 `whois` 命令**。
+
+- 系统中没有该命令时归为配置错误并提示安装，不会把域名误判为不可注册。 官方镜像已内置；Debian / Ubuntu 用 `apt install whois`。
+- 注册局 whois 服务器普遍限制查询频率（如 CNNIC 返回 `Queried interval is too short`）。被限流时归为「被限流」并退避，同样 **不会**误判为可注册。批量查 `.cn` 时容易触发，建议与其它平台组合。
+
+[RDAP](<https://about.rdap.org/>) 标准协议，用 HTTP 状态码判定，无需密钥。
+
+- 注册局 RDAP 返回 `200`：不可注册；`404`：可注册；`429`：被限流； 其它状态归为瞬时错误。
+- **只支持在 IANA 登记了 RDAP 服务的后缀**。目前 `.top` 有 （`rdap.zdnsgtld.com`），`.cn` 没有，查 `.cn` 时自动跳过。
+- 后缀到 RDAP 服务的映射来自 IANA 引导文件，启动时按三级回退取得： 下载 `data.iana.org/rdap/dns.json` → 本地缓存 `~/.cache/predeldomain/rdap-dns.json` → 内置的最低限度映射（仅 `.top`）。 走到后两级时在标准错误告警。
+
+腾讯云官方 API [`CheckDomain`](<https://cloud.tencent.com/document/product/242/38894>) （TC3-HMAC-SHA256 签名，不依赖云厂商 SDK）。
+
+```bash
+export TENCENT_SECRET_ID="AKID..."
+export TENCENT_SECRET_KEY="..."
+```
+
+- 密钥在「访问管理 → API 密钥管理」创建；建议使用子账号并只授予域名 查询权限。
+- 响应 `Available` 为 `true`：可注册；`false`：不可注册。
+- 接口频率限制 10 次 / 秒，远高于 `--delay` 的默认间隔。
+- **溢价词域名**：程序未传 `Period` 参数，按官方文档此时无法查询溢价词 域名，会以业务错误回池，由其它平台接手。
+
+国科云（`www.guokeyun.com`）的域名查询接口，免密钥。
+
+- **仅支持 `.cn`**：实测样本只有 `.cn`，其它后缀未验证，平台只声明 `.cn`； 查其它后缀时自动跳过并提示。
+- 响应 `status` 为 `200` 且 `data.result` 为 `true`：可注册；`false`： 不可注册（`data.reason` 为「Domain Exist」等）。
+- `status` 不为 `200` 归为瞬时错误回池；响应缺少已知标志归为解析失败。
+
+国科云（`www.guokeyun.com`）的 whois 查询接口，免密钥，与 `guokeyun` 同站点，作为**备用渠道**保留。
+
+- **仅支持 `.cn`**：实测样本只有 `.cn`，其它后缀未验证，平台只声明 `.cn`。
+- whois 信息含 `No matching record`：可注册；含 `Domain Name:`： 不可注册。
+- 日常查询用 `guokeyun`（`checkDomain`）即可；该接口在其被限流或改版时 登记启用，互为兜底。
+
+APM（`whois.apm.cn`）的域名查询接口，免密钥。
+
+- **支持 `.cn` 与 `.top`**：实测（2027-01-01）两种后缀的已注册与未注册 样本均验证可用（`.top` 数据源为 `whois.nic.top`），响应结构一致；其它 后缀未验证，平台只声明 `.cn` / `.top`，查其它后缀时自动跳过并提示。
+- 响应 `ok` 为 `true` 且 `record.available` 为 `true`：可注册；`false`： 不可注册。`ok` 不为 `true` 归为瞬时错误回池；响应缺少已知标志归为 解析失败。
+- **数据源降级不影响判定**：接口内部先查 CNNIC whois，返回不完整时自动 降级到备用数据源（如 `4.cn`）并在 `record.errors` 记录降级原因——只要 `record.available` 是布尔值就以其为准，不视为查询失败。
+- 响应还附带注册信息（注册商、到期时间等）与 `quota` 用量字段，程序只 取 `available` 结论，其余不参与判定。
+
+> [!WARNING]
+>
+> **配额每天 20 次**
+>
+> 实测响应带 `quota` 字段（`used` / `limit`），**匿名额度每天 20 次、 次日重置**，登录或授权后可提升。耗尽时返回 HTTP 429 与 `code: "quota"`（「今日查询额度已用完」），程序归为「被限流」， 域名回池由其它平台接手，不会误判结论。
+>
+> 批量查询会在用满 20 次后很快触发「连续 5 次被限流 → 平台停用」， 之后该批域名全部由其它平台接手。平台定位为**补充渠道**：请与免配额 平台组合使用，勿单独承担批量查询。
+
+四麦/数麦（`whois.4.cn`）的 whois 查询接口，免密钥、**免 cookie** （实测匿名 POST 成功，浏览器会话 cookie 非必需）。
+
+- **支持 `.cn` 与 `.top`**：实测（2027-01-01）两种后缀的已注册与未注册 样本均验证可用，响应结构一致；其它后缀未验证，平台只声明 `.cn` / `.top`，查其它后缀时自动跳过并提示。
+- 判定以 `data.flag` 为主：`"0"` 可注册、`"1"` 不可注册。`flag` 异常时 回退 `data.meta_data` 文案兜底（`No matching record` / `does not exist` → 可注册，`Domain Name:` → 不可注册），避免把确定结论误判为解析失败。
+- `retcode` 不为 `0`（实测参数错误为 `801`）归为瞬时错误回池；响应缺少 已知标志归为解析失败。`data` 中的注册信息（持有人、注册商、到期时间） 不参与判定。
+- **与 `apm` 降级数据源同源**：`apm` 降级到 `4.cn` 时 `parser` 同为 `Duomai_Domain_Whois_Parser_Default`，是同一运营方（数麦/Duomai）的 whois 服务；若其整体故障，两渠道同时失效，仍有其它渠道兜底。
+- 未观察到配额或限流字段，请求间隔由 `--delay` 控制。
+
+阿里云官方 API [`CheckDomain`](<https://help.aliyun.com/zh/dws/developer-reference/api-domain-2018-01-29-checkdomain>) （RPC 风格 HMAC-SHA1 签名，不依赖云厂商 SDK）。
+
+```bash
+export ALIYUN_ACCESS_KEY_ID="LTAI..."
+export ALIYUN_ACCESS_KEY_SECRET="..."
+```
+
+- 建议为 RAM 用户创建 AccessKey，并授予 `domain:QueryDomain` 权限。
+- 接口频率限制：同一账号 10 QPS。
+- `Avail` 字段有多个取值，程序按是否「能直接注册」归类：
+
+| `Avail` | 含义 | 程序归类 |
+| --- | --- | --- |
+| `1` | 可注册 | 可注册 |
+| `0` | 不可注册 | 不可注册 |
+| `3` | 预登记 | 不可注册 |
+| `4` | 可删除预订 | 不可注册 |
+| `-2` | 暂停注册 | 不可注册 |
+| `-3` | 黑名单 | 不可注册 |
+| `-1` | 异常 | 查询失败（回池） |
+
+预登记与可删除预订的域名其实可以通过特定途径获得，但不是「直接注册」， 因此不出现在今日列表。
+
+## 平台被跳过或停用时
+
+以下情况平台不参与查询，并在标准错误给出提示；只要还有一个平台可用，运行 继续；一个都不剩则报错退出（退出码 1）。
+
+| 情况 | 例子 |
+| --- | --- |
+| 平台名未登记 | `-w isp` |
+| 不支持所查后缀 | `-s cn -w nic`、`-s top -w qcloud` |
+| 缺少凭据 | 设置了 `-w tencent` 但没有 `TENCENT_SECRET_ID` |
+| 运行中凭据被拒 | 密钥失效：平台立即停用，其域名回池 |
+| 连续 5 次被限流 | 平台停用，其域名回池 |
+
+## 组合建议
+
+```bash
+# .cn：八个免密钥平台，覆盖全部候选
+predeldomain -s cn -w qcloud,westxyz,zzidc,guokeyun,guokeyun_whois,apm,4cn,whois
+
+# .top：rdap 是注册局官方数据，配合网页接口兜底
+predeldomain -s top -w rdap,westxyz,zzidc,apm,4cn,whois
+
+# 有云厂商密钥时加上官方 API，稳定性最好
+predeldomain -s top -w tencent,aliyun,rdap,whois
+```
+
+- **至少给两个平台**：单个平台一旦超时或限流，域名就会被判为查询失败而排除。
+- **不要把 `nic` 当主力**：每 IP 每小时 5 次的限制使它只能做补充。
+- **`apm` 同理**：每天 20 次配额（匿名）使它只适合小批量或兜底。
+- **批量查 `.cn` 时 `whois` 容易被 CNNIC 限流**，有其它平台兜底时无妨。
+
+## 排查平台问题
+
+`scripts/probe_platform.py` 对指定平台发起一次真实查询，打印结论或失败原因， 用于接入新站点后的验证与平台失效时的排查：
+
+```bash
+python scripts/probe_platform.py qcloud baiducn.cn
+# 结论: 不可注册
+# 平台: qcloud
+# 域名: baiducn.cn
+
+python scripts/probe_platform.py nosuch x.cn      # 未登记的名字：列出全部可用平台
+python scripts/probe_platform.py tencent x.top    # 缺少凭据：提示需要的环境变量
+```
+
+## 新增平台
+
+在 `platform/` 下新增一个模块并在登记表注册一行即可，调度器、缓存池与 命令行都不需要改动，步骤见[本地开发](<https://predeldomain.gcli.cn/06-development/index.md>)的「新增查询平台」一节。
+
+# 缓存池
+
+查询过程使用两种池：**待查池**保存尚未得出结论的域名，**结果池**保存已得出 的结论。未配置外部缓存时两者都在进程内存里，程序结束后不保留；配置 Redis / Valkey 后落到外部服务，中断后的再次运行可以直接复用仍在有效期内的 结论。
+
+## 两种池
+
+| 池 | 保存什么 | 生命周期 |
+| --- | --- | --- |
+| 待查池 | 等待查询的域名、正在查询的域名、每个域名已在哪些平台上失败 | **每次运行重建** |
+| 结果池 | 域名 → 结论、得出结论的平台、查询时间 | 跨运行保留，按 `--cache-ttl` 过期 |
+
+待查池每次运行开始时用本次的候选域名重建，上一次运行遗留的在途与失败记录 都会清除。它在 Redis 中的价值主要是**运行期间可观测**：可以随时查看还剩多少 域名没查完。跨运行的「续查」靠的是结果池。
+
+## 内存与 Redis / Valkey
+
+|  | 进程内存（默认） | Redis / Valkey |
+| --- | --- | --- |
+| 启用条件 | 未给出连接地址 | 给出 `--redis` 或 `REDIS_URL` |
+| 中断后再运行 | 全部重新查询 | 有效期内的结论直接复用 |
+| 运行中可观测 | 否 | 可用 `redis-cli` 查看进度 |
+| 额外依赖 | 无 | 安装 `predeldomain[redis]` |
+
+两种实现行为一致，通过同一组测试。
+
+## 配置
+
+```bash
+# 方式一：环境变量
+export REDIS_URL="redis://127.0.0.1:6379/0"
+
+# 方式二：命令行参数（与环境变量同时存在时以参数为准）
+predeldomain -s top -w rdap,whois --redis "redis://127.0.0.1:6379/0"
+
+# 调整结果有效期（秒），或彻底关闭结果复用
+predeldomain -s top -w rdap --cache-ttl 600
+predeldomain -s top -w rdap --no-cache
+```
+
+> [!WARNING]
+>
+> **给出地址就连不上时直接报错**
+>
+> 设置了 `--redis` 或 `REDIS_URL` 但连接失败，程序会在发起任何域名查询之前 以退出码 1 结束，**不会悄悄退回内存**——否则使用者会以为结果已经持久化。 运行环境缺少 Redis 客户端库时同样报错，并提示 `pip install "predeldomain[redis]"`。官方镜像已内置。
+
+连接地址支持 `redis://`、`rediss://`（TLS）与 `unix://` 协议。
+
+## 结果池的行为
+
+- **命中**：候选域名先逐个查结果池，仍在有效期内的结论直接采用并计入 「缓存命中」，不发起查询。调度器只处理真正要查的域名。
+- **有效期**：默认 3600 秒。今日过期的域名当天就可能被抢注，缓存越久结论越 不可信；1 小时足以覆盖「中断后接着查」，又不至于让一个「可注册」的结论 保留太久。
+- **查询失败的结论不写入结果池**：某域名在所有平台上都失败后，再次运行会 重新查询它，而不是沿用失败。
+- **`--no-cache`**：既不读取也不写入结果池，所有候选域名重新查询，运行结束 后结果池内容不变。
+- **以域名为键**：同一天内不同参数的多次运行都能复用同一个结论。
+
+## Redis 中的键
+
+所有键以 `predeldomain:` 开头，不会与同一实例中的其它数据冲突。
+
+| 键 | 类型 | 内容 | 过期 |
+| --- | --- | --- | --- |
+| `predeldomain:queue:{后缀}:{日期}` | ZSET | 待查域名，分值为入队序号以保证先进先出 | 24 小时 |
+| `predeldomain:inflight:{后缀}:{日期}` | HASH | 正在查询的域名 → 领取它的平台 | 24 小时 |
+| `predeldomain:tried:{后缀}:{日期}` | HASH | 域名 → 已在其上失败的平台列表 | 24 小时 |
+| `predeldomain:seq:{后缀}:{日期}` | STRING | 入队序号计数器 | 24 小时 |
+| `predeldomain:result:{域名}` | STRING | 结论 JSON | `--cache-ttl` |
+
+`{后缀}:{日期}` 是运行级命名空间，如 `top:2026-12-27`。结果键按域名命名， 不带日期。结论 JSON 的结构：
+
+```json
+{"verdict": "available", "platform": "rdap", "checked_at": 1764234567.89}
+```
+
+### 运行中查看进度
+
+```bash
+redis-cli ZCARD predeldomain:queue:top:2026-12-27       # 还剩多少域名没查完
+redis-cli HLEN predeldomain:inflight:top:2026-12-27    # 正在查询的域名数
+redis-cli GET  predeldomain:result:abc.top             # 某个域名的结论
+redis-cli --scan --pattern 'predeldomain:*'            # 本工具写入的全部键
+```
+
+## 典型场景
+
+第一次运行查询到一半被 Ctrl-C 或崩溃。有效期内再次运行：
+
+- 已得出结论的域名直接采用，计入「缓存命中」，不重复请求；
+- 尚未查询的域名正常进入待查池。
+
+```text
+统计: 已查询 40，可注册 31，不可注册 9，查询失败 0，缓存命中 60
+```
+
+距离上次查询超过 `--cache-ttl` 后再次运行，旧结论被忽略，域名全部重新 查询。想强制刷新某个域名的结论，用 `--no-cache` 或把 `--cache-ttl` 调小。
+
+怀疑缓存里有误导性的旧结论，或要做一次干净的基准测试：
+
+```bash
+predeldomain -s top -w rdap --no-cache
+```
+
+## 限制
+
+- **只支持单进程**。领取、回池、完成的原子性由进程内的锁保证，Redis 只负责 存储；多个进程或容器共享同一个池协同查询是不安全的。
+- Redis 不可用时不会自动降级，需要自己决定是修复连接还是去掉地址后重跑。
+
+# 本地开发
+
+## 工具链
+
+| 工具 | 用途 | 安装 |
+| --- | --- | --- |
+| Python 3.10 – 3.15 | 运行时；开发用的版本固定在 `.python-version`（3.15） | [mise](<https://mise.jdx.dev>)：`mise use python` |
+| [uv](<https://docs.astral.sh/uv/>) | 虚拟环境、依赖安装、锁文件、构建 | `mise use uv` |
+| [just](<https://just.systems/>) | 运行常用任务，入口是仓库根的 `justfile` | `mise use just` |
+| ruff | 静态检查与格式化 | 开发依赖 |
+| pytest | 测试框架 | 开发依赖 |
+| zensical | 构建文档站点 | `mise use zensical` 或 `pip install zensical` |
+| prek（可选） | 提交前钩子 | `mise use prek` |
+
+## 搭建环境
+
+```bash
+git clone https://github.com/jetsung/predeldomain.git
+cd predeldomain
+just sync
+```
+
+`just sync` 即 `uv sync --frozen --all-extras`：按 `uv.lock` 一次装好运行依赖、`redis` extra 与 `dev` 组，并创建 `.venv`。解释器用 `.python-version` 指定的版本 （3.15）；本机没有时 uv 会自行下载。
+
+依赖声明在 `pyproject.toml`：运行依赖在 `[project] dependencies`，Redis 客户端 是可选 extra `redis`，开发依赖在 `[dependency-groups] dev`（ruff、pytest、 fakeredis）。
+
+锁文件是仓库根的 `uv.lock`，它是通用锁，同时覆盖 Python 3.10 – 3.15。修改 依赖声明后重新解析：
+
+```bash
+just lock            # 已锁定的版本尽量保留
+just lock-upgrade    # 把全部依赖升级到约束允许的最新版本
+```
+
+CI 用 `uv sync --locked` 安装：`uv.lock` 与 `pyproject.toml` 不一致时直接 失败，所以改了依赖不要忘记 `just lock`。
+
+## justfile
+
+常用任务都收在仓库根的 `justfile` 里，`just` 不带参数即列出全部任务。Python 相关命令一律经 `uv run` 执行，总是使用项目的 `.venv`，所以不必先激活环境。 除 `lock` 与 `lock-upgrade` 外，所有 uv 命令都带 `--frozen`：只按现有 `uv.lock` 装环境，不检查也不改写锁文件——否则本机索引配置（如 `UV_DEFAULT_INDEX` 指向 镜像）会让 uv 把锁文件里的源地址批量重写成镜像地址，产生无关 diff。
+
+| 分组 | 任务 | 说明 |
+| --- | --- | --- |
+| 依赖 | `just sync` | 安装依赖，等同 `uv sync --frozen --all-extras` |
+| 依赖 | `just lock` | 重新解析依赖并写入 `uv.lock`，已锁定的版本尽量保留 |
+| 依赖 | `just lock-upgrade` | 同上，但把全部依赖升级到约束允许的最新版本 |
+| 运行 | `just run <参数>` | 运行命令行，参数原样透传，如 `just run -s top -w rdap -o` |
+| 运行 | `just probe <平台> <域名>` | 对平台做一次真实查询 |
+| 检查 | `just lint` | 静态检查，只报告不修改 |
+| 检查 | `just format` | 格式化并自动修复可修复的问题，**会修改文件** |
+| 检查 | `just test <参数>` | 全部测试，参数透传，如 `just test tests/query -q` |
+| 检查 | `just check` | 提交前的全量检查：lint、格式校验、全部测试，都不修改文件 |
+| 构建 | `just build` | 构建 wheel 与 sdist 到 `dist/` |
+| 构建 | `just docker <目标>` | 用 buildx bake 构建镜像；不带参数是 `default`，国内源用 `just docker local-cn` |
+| 文档 | `just docs-build <参数>` | 构建文档站点到 `site/`，如 `just docs-build --strict` |
+| 文档 | `just docs-serve` | 本地预览文档站点，文件变更后自动重建 |
+| 提交前 | `just prek <参数>` | 运行提交前钩子，如 `just prek --all-files` |
+
+带 `<参数>` 的任务把参数原样交给底层命令，以 `--` 开头的选项也可以直接写 在任务名后面。不带任务名时执行的是配方 `default`，它只用来列出任务。
+
+> [!NOTE]
+>
+> **检查与修复是两回事**
+>
+> `lint` 和 `check` 只读不写；`format` 负责修改文件。改动之后先 `just format`， 再 `just check`。
+
+### 与 CI 的对应
+
+`.github/workflows/ci.yml` 不调用 `just`，而是直接写命令。ruff 与 pytest 的参数 与上表逐字一致，唯一区别是 justfile 一侧给 `uv run` 加了 `--frozen`（防止本机 索引配置改写 `uv.lock`，原因见上），CI 一侧则用 `uv sync --locked` 装依赖：
+
+| justfile | ci.yml |
+| --- | --- |
+| `uv run --frozen ruff check . --no-fix` | `uv run ruff check . --no-fix` |
+| `uv run --frozen ruff format --check .` | `uv run ruff format --check .` |
+| `uv run --frozen pytest` | `uv run pytest -v`（只多了 `-v`） |
+
+改其中一边时另一边要跟着改。
+
+## 构建
+
+```bash
+just build      # 产物在 dist/：wheel 与 sdist 各一个
+```
+
+构建后端是 hatchling，只打包 `src/predeldomain/`。版本号取自 `pyproject.toml` 的 `version`，程序内通过包元数据读取，不要在代码里 另写一份。
+
+两份构建文件除镜像源外完全一致，构建上下文是仓库根目录：
+
+| 文件 | apk | pip | 用途 |
+| --- | --- | --- | --- |
+| `docker/Dockerfile` | 官方源 | 官方源 | CI 与上线构建 |
+| `docker/CN.Dockerfile` | 清华镜像 | 阿里云 PyPI | 中国网络环境本地构建 |
+
+```bash
+docker build -f docker/Dockerfile    -t predeldomain:dev .   # 官方源
+docker build -f docker/CN.Dockerfile -t predeldomain:dev .   # 国内镜像源
+
+# 或通过 buildx bake
+docker buildx bake -f docker/docker-bake.hcl default     # 官方源
+docker buildx bake -f docker/docker-bake.hcl local-cn    # 国内镜像源
+```
+
+镜像是多阶段构建：builder 阶段打出 wheel，运行阶段安装 `<wheel>[redis]` 与系统 `whois` 命令。`.dockerignore` 把虚拟环境、测试、 构建产物、文档站点等排除在上下文之外。发布流程见 `.github/workflows/docker-*.yml`：`dev*` 分支推 `:dev`，`test` 分支推 `:main`，标签推 `:<版本号>` 与 `:latest`。
+
+> [!NOTE]
+>
+> **修改 Dockerfile 时**
+>
+> 两份文件要同步修改，只让镜像源配置不同。CI 用的是 `docker/Dockerfile`； `CN.Dockerfile` 只用于本地。
+
+## 测试
+
+```bash
+just test                   # 全部测试，秒级完成
+just test tests/query -q    # 只跑某一目录
+```
+
+测试不联网，按模块分目录：
+
+| 目录 | 覆盖内容 |
+| --- | --- |
+| `tests/platform/` | 每个平台「响应 → 结论」的纯函数，样本取自真实响应；云厂商签名用固定输入的锚定向量 |
+| `tests/pool/` | 待查池与结果池，同一组用例在内存与 `fakeredis` 上参数化运行 |
+| `tests/query/` | Worker 的限速、退避、停用；调度器的回池与收尾；竞态回归（连续 200 轮） |
+| `tests/` | 命令行解析、`entry` 编排、README、文档地址与平台登记表的一致性 |
+
+`pyproject.toml` 里设置了 `filterwarnings = error`：任何警告都会让测试失败， 不要用忽略警告的方式让测试通过。
+
+### 平台的真实查询验证
+
+单元测试只能验证解析逻辑。接入新平台或平台疑似失效时，用探测脚本对真实 接口做一次查询，它会打印原始结论或失败原因：
+
+```bash
+just probe rdap baidu.top
+just probe qcloud baiducn.cn
+```
+
+`nic` 每小时只允许 5 次，验证它时注意配额。腾讯云、阿里云需要先导出密钥。
+
+## 提交前检查
+
+提交钩子见 `prek.toml`：pre-commit 阶段运行 ruff 检查与格式化，以及行尾空白、 文件末尾换行等文件卫生检查。prek 是独立的程序，不依赖开发依赖里的任何包。
+
+```bash
+prek install            # 首次：写入 .git/hooks
+just prek --all-files   # 手动全量跑一遍
+```
+
+## CI
+
+`.github/workflows/` 下按用途拆分：
+
+| 工作流 | 触发 | 内容 |
+| --- | --- | --- |
+| `ci.yml` | 推送到 `main` / `dev*`，以及 PR | 用 uv 按 `uv.lock` 安装依赖；ruff 检查与格式校验；Python 3.10 – 3.15 矩阵跑测试与冒烟 |
+| `docs.yml` | `docs/**` 或 `zensical.toml` 变更 | 构建文档站点并发布到 gh-pages，可选同步到 SSH 服务器与 EdgeOne Pages |
+| `docker-dev.yml` | 推送到 `dev*` | 分架构构建，合并为多架构清单 `:dev` |
+| `docker-main.yml` | 推送到 `test` | 同上，推 `:main` |
+| `docker-release.yml` | 推送标签，或手动触发 | 推 `:<版本号>` 与 `:latest`，可选同步到 Docker Hub / 阿里云 / 腾讯云 |
+| `publish.yml` | 推送 `v*` 标签 | 用 `uv build` 构建 wheel 与 sdist，创建 GitHub Release 并发布到 PyPI |
+
+CI 中的检查命令与本地一致；推送前先在本地跑一遍 `just check`。CI 把 `uv.lock` 与 `pyproject.toml` 不一致的情况直接判为失败，改了依赖记得先 `just lock`。
+
+## 文档站点
+
+文档源在 `docs/`（zensical，配置见 `zensical.toml`），构建输出到 `site/`：
+
+```bash
+just docs-build           # 构建到 site/
+just docs-build --strict  # 严格模式：有警告即失败
+just docs-serve           # 本地预览（热更新）
+```
+
+章节顺序即 `zensical.toml` 里 `nav` 的顺序，与 `docs/` 下的序号一致。写法 上可用标签页（`=== "标题"`）、提示块（`!!! note` / `!!! warning`）、Mermaid 图等扩展。推送 `docs/**` 或 `zensical.toml` 变更时，GitHub Actions （`.github/workflows/docs.yml`）会自动构建并发布。
+
+构建还会生成 `llms.txt` 索引与 `llms-full.txt` 合并全文（zensical 的 `llmstxt` 插件，配置见 `zensical.toml` 的 `[project.plugins.llmstxt]`），供 LLM 工具读取。 索引链接基于 `site_url`（`https://predeldomain.gcli.cn`），新增文档页时记得把 它加进 `llmstxt.sections` 的 `Documentation` 列表，否则不会出现在索引里。
+
+文档中出现的命令与参数应当与实际行为一致：`tests/test_readme_platforms.py` 会检查 README 的平台表是否覆盖全部平台，修改平台时记得同步； `tests/test_docs_addresses.py` 会检查 README、文档与元数据里的仓库地址是否 一致、有没有再用到迁移前的旧命名空间。
+
+## 新增查询平台
+
+1. 在 `src/predeldomain/platform/` 新建模块，继承 `Platform`（HTTP 平台继承 `HttpPlatform`，自动获得超时与状态码分类）。
+2. 用类属性声明自己：`name`（命令行用的名字）、`supported_suffixes`（支持的 后缀，`None` 表示不限）、`required_env`（凭据环境变量，为空表示免密钥）、 `min_interval`（最小请求间隔，秒）。
+3. 实现 `check(domain)`：返回 `Verdict.AVAILABLE` / `Verdict.UNAVAILABLE`， 查询失败抛 `PlatformError` 的子类。把「响应 → 结论」写成**不联网的纯函数** （如 `parse_response(text)`），发请求的部分保持很薄。
+4. 在 `platform/registry.py` 的 `_REGISTRY` 登记一行。
+5. 在 `tests/platform/` 加测试：用真实响应样本覆盖「未注册」「已注册」 「响应缺少已知标志」三种情况，后者必须抛 `ParseError`。
+6. 用探测脚本对真实接口验证一个已注册和一个未注册的域名。
+7. 同步文档：`docs/04-platforms.md` 的总览表与说明、README 的平台表。
+
+平台名未登记时命令行会直接报错并列出全部可用名字，所以第 4 步不做就无法 使用。调度器、缓存池与命令行参数都不需要改动。
+
+## 新增列表来源（后缀）
+
+1. 在 `src/predeldomain/provider/` 新增 `Provider` 的子类，实现列表下载与 `entry()`，把结果放进 `self.data`，顺序固定为 `[早期, 今日, 明日, 后期]`， 各元素是去掉后缀的域名主体列表。
+2. 在 `app/entry.py` 的 `functions` 字典里注册后缀。
+3. 在 `__init__.py` 的 `-s/--suffix` 参数里加上新的取值。
+4. 确认各查询平台对该后缀的支持情况，必要时调整平台的 `supported_suffixes`。
+
+## 代码结构速览
+
+完整说明见[架构设计](<https://predeldomain.gcli.cn/01-architecture/index.md>)。
+
+```text
+src/predeldomain/
+├── __init__.py          命令行参数、main()
+├── app/entry.py         编排、结果文件、通知
+├── provider/            预删除列表来源（.cn / .top）
+├── platform/            查询平台：base / http / registry + 10 个实现
+├── pool/                缓存池：base / memory / redis_pool
+├── query/               调度器：worker（一线程一平台）/ scheduler
+└── utils/enum.py        字符模式枚举
+```

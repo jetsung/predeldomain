@@ -12,7 +12,14 @@
       
       
       
+        <link rel="canonical" href="https://predeldomain.gcli.cn/06-development/">
       
+      
+      
+        <link rel="describedby" href="../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
       
       
         <link rel="prev" href="../05-cache/">
@@ -1195,6 +1202,10 @@ fakeredis）。</p>
 上可用标签页（<code>=== "标题"</code>）、提示块（<code>!!! note</code> / <code>!!! warning</code>）、Mermaid
 图等扩展。推送 <code>docs/**</code> 或 <code>zensical.toml</code> 变更时，GitHub Actions
 （<code>.github/workflows/docs.yml</code>）会自动构建并发布。</p>
+<p>构建还会生成 <code>llms.txt</code> 索引与 <code>llms-full.txt</code> 合并全文（zensical 的 <code>llmstxt</code>
+插件，配置见 <code>zensical.toml</code> 的 <code>[project.plugins.llmstxt]</code>），供 LLM 工具读取。
+索引链接基于 <code>site_url</code>（<code>https://predeldomain.gcli.cn</code>），新增文档页时记得把
+它加进 <code>llmstxt.sections</code> 的 <code>Documentation</code> 列表，否则不会出现在索引里。</p>
 <p>文档中出现的命令与参数应当与实际行为一致：<code>tests/test_readme_platforms.py</code>
 会检查 README 的平台表是否覆盖全部平台，修改平台时记得同步；
 <code>tests/test_docs_addresses.py</code> 会检查 README、文档与元数据里的仓库地址是否

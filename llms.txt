@@ -1,0 +1,13 @@
+# predeldomain
+
+> 预删除域名查询：获取 .cn / .top 每日即将释放的域名，多平台并发确认是否可注册
+
+## Documentation
+
+- [首页](<https://predeldomain.gcli.cn/index.md>)
+- [架构设计](<https://predeldomain.gcli.cn/01-architecture/index.md>)
+- [快速开始](<https://predeldomain.gcli.cn/02-getting-started/index.md>)
+- [配置参考](<https://predeldomain.gcli.cn/03-configuration/index.md>)
+- [查询平台](<https://predeldomain.gcli.cn/04-platforms/index.md>)
+- [缓存池](<https://predeldomain.gcli.cn/05-cache/index.md>)
+- [本地开发](<https://predeldomain.gcli.cn/06-development/index.md>)
