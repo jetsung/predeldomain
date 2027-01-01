@@ -147,18 +147,26 @@ flowchart LR
 
 CNNIC 公开的三份纯文本列表，每行形如 `[abc.cn]`：
 
-| 文件 | 归档为 |
-|---|---|
-| `1todayDel.txt` | 今日 |
-| `future1todayDel.txt` | 明日 |
-| `future2todayDel.txt` | 后期 |
+| 文件 | 地址 | 归档为 |
+|---|---|---|
+| `1todayDel.txt` | <https://www.cnnic.cn/NMediaFile/domain_list/1todayDel.txt> | 今日 |
+| `future1todayDel.txt` | <https://www.cnnic.cn/NMediaFile/domain_list/future1todayDel.txt> | 明日 |
+| `future2todayDel.txt` | <https://www.cnnic.cn/NMediaFile/domain_list/future2todayDel.txt> | 后期 |
 
 「早期」恒为空。今日列表不做时间判断：文件里出现的都算今日。
 
+**刷新时间**（均为北京时间）：每份文件首行内嵌
+`==…DeleteList.txt Create at <时间戳>==`，这是**创建时间**；HTTP `Last-Modified`
+响应头是**发布时间**。2027-01-01 实测：三份文件依次创建于 05:52:20、05:52:23、
+05:52:26，`Last-Modified` 统一为 05:52:26——生成后立即发布、一次性上架。即每天
+凌晨 05:52 左右创建并发布当日新批次，此后抓取即最新数据。这是单日样本，时段
+稳定性尚未经多日观测验证。
+
 ### .top
 
-nic.top 的释放列表 `dellist.csv`（GBK 编码，两列：域名、释放日期时间，
-**北京时间**）。释放批次固定在每天 02:00，程序按释放时间与当前时间分类：
+nic.top 的释放列表 <https://www.nic.top/upload/top/dellist.csv>（`dellist.csv`，
+GBK 编码，两列：域名、释放日期时间，**北京时间**）。释放批次固定在每天 02:00，
+程序按释放时间与当前时间分类：
 
 | 释放时间 | 归档为 |
 |---|---|
@@ -167,6 +175,21 @@ nic.top 的释放列表 `dellist.csv`（GBK 编码，两列：域名、释放日
 | 今天，但时刻晚于现在 | 跳过（尚未释放） |
 | 明天 | 明日 |
 | 晚于明天 | 后期 |
+
+**刷新时间**：判断方式与 .cn 不同——文件内没有生成时间戳，且站点经阿里云 CDN
+分发（`Last-Modified` 可能反映缓存版本），因此需要两步：
+
+1. **源站文件时间**：加随机查询参数绕开 CDN 缓存（响应头 `x-cache: MISS` 即
+   回源成功），看回源后的 `Last-Modified`。2027-01-01 实测：源站文件仍是
+   2026-12-31 15:13（北京时间）的版本，与 CDN 缓存版本字节级一致——当天
+   （元旦）并未刷新。
+2. **内容数据窗口**：统计「释放日期」列的日期分布，间接印证文件版本。实测
+   52.3 万条覆盖 2026-12-18 → 2027-01-17 共 31 天、连续无缺口，时刻全部为
+   UTC+8 的 2:00——那是注册局**批量释放域名**的时刻，不是列表文件的刷新时间。
+
+单个样本推不出更新规律：昨日（12-31）的文件更新于 15:13，而今日截至 16:15
+仍是旧版，说明没有固定的凌晨更新，节假日可能停更。要确认规律需多日采样
+`Last-Modified` 与日期窗口。
 
 !!! note "时区"
 

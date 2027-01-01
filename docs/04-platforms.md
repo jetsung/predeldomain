@@ -1,6 +1,6 @@
 # 查询平台
 
-predeldomain 内置 10 个查询平台，分三类：**注册商 / 注册局网页接口**（免密钥，
+predeldomain 内置 12 个查询平台，分三类：**注册商 / 注册局网页接口**（免密钥，
 零配置）、**标准协议**（WHOIS / RDAP）、**云厂商官方 API**（需密钥，最稳定）。
 用 `-w` 指定一个或多个，逗号分隔；每个平台独占一个线程，平台之间并发。
 
@@ -18,6 +18,8 @@ predeldomain 内置 10 个查询平台，分三类：**注册商 / 注册局网�
 | `aliyun` | 阿里云官方 API `CheckDomain` | 不限 | `ALIYUN_ACCESS_KEY_ID` / `ALIYUN_ACCESS_KEY_SECRET` | 响应中的 `Avail` |
 | `guokeyun` | 国科云 `checkDomain` 接口 | 仅 `.cn` | 无 | 响应中的 `data.result` 布尔值 |
 | `guokeyun_whois` | 国科云 whois 接口（备用渠道） | 仅 `.cn` | 无 | whois 信息是否为 `No matching record` |
+| `apm` | APM 网页接口（`whois.apm.cn`） | `.cn` / `.top` | 无 | 响应中的 `record.available` 布尔值 |
+| `4cn` | 四麦/数麦 whois 接口（`whois.4.cn`） | `.cn` / `.top` | 无 | 响应中的 `data.flag`（`meta_data` 兜底） |
 
 所有平台请求都带超时（`--timeout`，默认 15 秒）。平台只给出**确定的结论**
 （可注册 / 不可注册）；没拿到注册状态就是「查询失败」，域名回池由其它平台
@@ -125,6 +127,52 @@ predeldomain 内置 10 个查询平台，分三类：**注册商 / 注册局网�
     - 日常查询用 `guokeyun`（`checkDomain`）即可；该接口在其被限流或改版时
       登记启用，互为兜底。
 
+=== "apm"
+
+    APM（`whois.apm.cn`）的域名查询接口，免密钥。
+
+    - **支持 `.cn` 与 `.top`**：实测（2027-01-01）两种后缀的已注册与未注册
+      样本均验证可用（`.top` 数据源为 `whois.nic.top`），响应结构一致；其它
+      后缀未验证，平台只声明 `.cn` / `.top`，查其它后缀时自动跳过并提示。
+    - 响应 `ok` 为 `true` 且 `record.available` 为 `true`：可注册；`false`：
+      不可注册。`ok` 不为 `true` 归为瞬时错误回池；响应缺少已知标志归为
+      解析失败。
+    - **数据源降级不影响判定**：接口内部先查 CNNIC whois，返回不完整时自动
+      降级到备用数据源（如 `4.cn`）并在 `record.errors` 记录降级原因——只要
+      `record.available` 是布尔值就以其为准，不视为查询失败。
+    - 响应还附带注册信息（注册商、到期时间等）与 `quota` 用量字段，程序只
+      取 `available` 结论，其余不参与判定。
+
+    !!! warning "配额每天 20 次"
+
+        实测响应带 `quota` 字段（`used` / `limit`），**匿名额度每天 20 次、
+        次日重置**，登录或授权后可提升。耗尽时返回 HTTP 429 与
+        `code: "quota"`（「今日查询额度已用完」），程序归为「被限流」，
+        域名回池由其它平台接手，不会误判结论。
+
+        批量查询会在用满 20 次后很快触发「连续 5 次被限流 → 平台停用」，
+        之后该批域名全部由其它平台接手。平台定位为**补充渠道**：请与免配额
+        平台组合使用，勿单独承担批量查询。
+
+=== "4cn"
+
+    四麦/数麦（`whois.4.cn`）的 whois 查询接口，免密钥、**免 cookie**
+    （实测匿名 POST 成功，浏览器会话 cookie 非必需）。
+
+    - **支持 `.cn` 与 `.top`**：实测（2027-01-01）两种后缀的已注册与未注册
+      样本均验证可用，响应结构一致；其它后缀未验证，平台只声明 `.cn` /
+      `.top`，查其它后缀时自动跳过并提示。
+    - 判定以 `data.flag` 为主：`"0"` 可注册、`"1"` 不可注册。`flag` 异常时
+      回退 `data.meta_data` 文案兜底（`No matching record` / `does not exist`
+      → 可注册，`Domain Name:` → 不可注册），避免把确定结论误判为解析失败。
+    - `retcode` 不为 `0`（实测参数错误为 `801`）归为瞬时错误回池；响应缺少
+      已知标志归为解析失败。`data` 中的注册信息（持有人、注册商、到期时间）
+      不参与判定。
+    - **与 `apm` 降级数据源同源**：`apm` 降级到 `4.cn` 时 `parser` 同为
+      `Duomai_Domain_Whois_Parser_Default`，是同一运营方（数麦/Duomai）的
+      whois 服务；若其整体故障，两渠道同时失效，仍有其它渠道兜底。
+    - 未观察到配额或限流字段，请求间隔由 `--delay` 控制。
+
 === "aliyun"
 
     阿里云官方 API [`CheckDomain`](https://help.aliyun.com/zh/dws/developer-reference/api-domain-2018-01-29-checkdomain)
@@ -168,11 +216,11 @@ predeldomain 内置 10 个查询平台，分三类：**注册商 / 注册局网�
 ## 组合建议
 
 ```bash
-# .cn：六个免密钥平台，覆盖全部候选
-predeldomain -s cn -w qcloud,westxyz,zzidc,guokeyun,guokeyun_whois,whois
+# .cn：八个免密钥平台，覆盖全部候选
+predeldomain -s cn -w qcloud,westxyz,zzidc,guokeyun,guokeyun_whois,apm,4cn,whois
 
 # .top：rdap 是注册局官方数据，配合网页接口兜底
-predeldomain -s top -w rdap,westxyz,zzidc,whois
+predeldomain -s top -w rdap,westxyz,zzidc,apm,4cn,whois
 
 # 有云厂商密钥时加上官方 API，稳定性最好
 predeldomain -s top -w tencent,aliyun,rdap,whois
@@ -180,6 +228,7 @@ predeldomain -s top -w tencent,aliyun,rdap,whois
 
 - **至少给两个平台**：单个平台一旦超时或限流，域名就会被判为查询失败而排除。
 - **不要把 `nic` 当主力**：每 IP 每小时 5 次的限制使它只能做补充。
+- **`apm` 同理**：每天 20 次配额（匿名）使它只适合小批量或兜底。
 - **批量查 `.cn` 时 `whois` 容易被 CNNIC 限流**，有其它平台兜底时无妨。
 
 ## 排查平台问题

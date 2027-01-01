@@ -6,7 +6,7 @@
 [project]
 site_name = "predeldomain"
 site_description = "预删除域名查询：获取 .cn / .top 每日即将释放的域名，多平台并发确认是否可注册"
-# site_url 待文档站点有正式域名后再填，留空不会影响本地构建与预览。
+site_url = "https://predeldomain.gcli.cn"
 repo_url = "https://github.com/jetsung/predeldomain"
 repo_name = "jetsung/predeldomain"
 edit_uri = "edit/dev/docs/"
@@ -25,6 +25,19 @@ nav = [
   { "缓存池" = "05-cache.md" },
   { "本地开发" = "06-development.md" },
 ]
+
+# 生成 llms.txt 索引与各页 Markdown 副本，供 LLM 工具读取（zensical 0.0.67+
+# 原生支持，见 https://zensical.org/docs/compatibility/mkdocs/plugins/#llmstxt）。
+# base_url 默认取 site_url，链接形如 https://predeldomain.gcli.cn/<page>/；
+# sections 必须是映射（section 名 → 页面列表，支持 glob）；full_output 额外
+# 生成合并全文 llms-full.txt，便于离线一次性摄取。
+[project.plugins.llmstxt]
+enabled = true
+base_url = "https://predeldomain.gcli.cn"
+full_output = "llms-full.txt"
+
+[project.plugins.llmstxt.sections]
+Documentation = ["index.md", "01-architecture.md", "02-getting-started.md", "03-configuration.md", "04-platforms.md", "05-cache.md", "06-development.md"]
 
 [project.theme]
 language = "zh"

@@ -200,6 +200,11 @@ just docs-serve           # 本地预览（热更新）
 图等扩展。推送 `docs/**` 或 `zensical.toml` 变更时，GitHub Actions
 （`.github/workflows/docs.yml`）会自动构建并发布。
 
+构建还会生成 `llms.txt` 索引与 `llms-full.txt` 合并全文（zensical 的 `llmstxt`
+插件，配置见 `zensical.toml` 的 `[project.plugins.llmstxt]`），供 LLM 工具读取。
+索引链接基于 `site_url`（`https://predeldomain.gcli.cn`），新增文档页时记得把
+它加进 `llmstxt.sections` 的 `Documentation` 列表，否则不会出现在索引里。
+
 文档中出现的命令与参数应当与实际行为一致：`tests/test_readme_platforms.py`
 会检查 README 的平台表是否覆盖全部平台，修改平台时记得同步；
 `tests/test_docs_addresses.py` 会检查 README、文档与元数据里的仓库地址是否

@@ -103,8 +103,8 @@ options:
                         Save type: 'text' or 'json'
   -w, --whois, --platform WHOIS
                         Query platforms, comma-separated: qcloud, westxyz,
-                        zzidc, nic, whois, rdap, tencent, aliyun,
-                        guokeyun, guokeyun_whois. Empty: no query
+                        zzidc, nic, whois, rdap, tencent, aliyun, guokeyun,
+                        guokeyun_whois, apm, 4cn. Empty: no query
   -r, --redis REDIS     Redis/Valkey URL for the query pools (or env
                         REDIS_URL)
   -c, --cache-ttl SECONDS
@@ -142,7 +142,7 @@ options:
 
 ```bash
 # 查 4 位纯字母的 .cn 是否可注册，并逐个打印结论
-predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz,zzidc,guokeyun -d 1 -o
+predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz,zzidc,guokeyun,apm,4cn -d 1 -o
 ```
 
 | 平台 | 说明 | 需要的环境变量 |
@@ -157,10 +157,12 @@ predeldomain -s cn -l 4 -m 3 -w qcloud,westxyz,zzidc,guokeyun -d 1 -o
 | `aliyun` | 阿里云官方 API `CheckDomain` | `ALIYUN_ACCESS_KEY_ID`、`ALIYUN_ACCESS_KEY_SECRET` |
 | `guokeyun` | 国科云 `checkDomain` 接口，仅支持 `.cn` | 无 |
 | `guokeyun_whois` | 国科云 whois 接口（备用渠道），仅支持 `.cn` | 无 |
+| `apm` | APM（`whois.apm.cn`）网页接口，支持 `.cn` / `.top` | 无 |
+| `4cn` | 四麦/数麦 whois 接口（`whois.4.cn`），支持 `.cn` / `.top` | 无 |
 
 > 未配置凭据的平台会自动跳过；不支持所查后缀的平台（如查 `.top` 时的 `qcloud`）也会被跳过并在标准错误提示。
 >
-> `nic` 限制每 IP 每小时 5 次查询，批量查询请与其它平台组合使用。注册局 whois 服务器会限制查询频率，`whois` 平台被限流时会自动退避，查 `.cn` 时同样建议与其它平台组合使用。
+> `nic` 限制每 IP 每小时 5 次查询，`apm` 限制每天 20 次（匿名额度，次日重置），批量查询请与免配额的平台组合使用。注册局 whois 服务器会限制查询频率，`whois` 平台被限流时会自动退避，查 `.cn` 时同样建议与其它平台组合使用。
 >
 > 排查平台问题：`python scripts/probe_platform.py <平台名> <域名>`。
 

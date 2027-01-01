@@ -35,6 +35,8 @@ def test_list_platforms_contains_required_names():
         'aliyun',
         'guokeyun',
         'guokeyun_whois',
+        'apm',
+        '4cn',
     ]
 
 
